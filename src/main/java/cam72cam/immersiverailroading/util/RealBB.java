@@ -81,8 +81,25 @@ public class RealBB implements IBoundingBox {
 
         this.min = new Vec3d(xMin + centerX, centerY, zMin + centerZ);
         this.center = new Vec3d(centerX, centerY, centerZ);
-        this.max = new Vec3d(xMax + centerX, centerY + height, zMax + centerZ);
-    }
+		this.max = new Vec3d(xMax + centerX, centerY + height, zMax + centerZ);
+	}
+	
+	private RealBB(double front, double rear, double width, double height, float yaw,
+            double centerX, double centerY, double centerZ, float[][] heightMap,
+            Vec3d min, Vec3d center, Vec3d max) {
+		this.front = front;
+		this.rear = rear;
+		this.width = width;
+		this.height = height;
+		this.yaw = yaw;
+		this.centerX = centerX;
+		this.centerY = centerY;
+		this.centerZ = centerZ;
+		this.heightMap = heightMap;
+		this.min = min;
+		this.center = center;
+		this.max = max;
+	}
 
     @Override
     public Vec3d min() {
@@ -99,45 +116,46 @@ public class RealBB implements IBoundingBox {
         return max;
     }
 
-    @Override
-    public RealBB clone() {
-        return new RealBB(front, rear, width, height, yaw, centerX, centerY, centerZ, heightMap);
-    }
-    @Override
-    public RealBB contract(Vec3d val) {
-        double front = this.front;
-        double rear = this.rear;
-        double width = this.width;
-        double height = this.height;
-        double centerY = this.centerY;
-        if (val.x > 0) {
-            front -= val.x;
-        } else {
-            rear -= val.x;
-        }
-        
-        if (val.y > 0) {
-            height -= val.y;
-        } else {
-            centerY -= val.y;
-        }
-        
-        width -= val.z;
-        
-        return new RealBB(front, rear, width, height, yaw, centerX, centerY, centerZ, heightMap);
-    }
-    @Override
-    public RealBB expand(Vec3d val) {
-        double front = this.front;
-        double rear = this.rear;
-        double width = this.width;
-        double height = this.height;
-        double centerY = this.centerY;
-        if (val.x > 0) {
-            front += val.x;
-        } else {
-            rear += val.x;
-        }
+	@Override
+	public RealBB clone() {
+		return new RealBB(front, rear, width, height, yaw, centerX, centerY, centerZ, heightMap,
+                this.min, this.center, this.max);
+	}
+	@Override
+	public RealBB contract(Vec3d val) {
+		double front = this.front;
+		double rear = this.rear;
+		double width = this.width;
+		double height = this.height;
+		double centerY = this.centerY;
+		if (val.x > 0) {
+			front -= val.x;
+		} else {
+			rear -= val.x;
+		}
+		
+		if (val.y > 0) {
+			height -= val.y;
+		} else {
+			centerY -= val.y;
+		}
+		
+		width -= val.z;
+		
+		return new RealBB(front, rear, width, height, yaw, centerX, centerY, centerZ, heightMap);
+	}
+	@Override
+	public RealBB expand(Vec3d val) {
+		double front = this.front;
+		double rear = this.rear;
+		double width = this.width;
+		double height = this.height;
+		double centerY = this.centerY;
+		if (val.x > 0) {
+			front += val.x;
+		} else {
+			rear += val.x;
+		}
 
         if (val.y > 0) {
             height += val.y;
@@ -159,16 +177,16 @@ public class RealBB implements IBoundingBox {
                 heightMap);
     }
 
-    @Override
-    public RealBB offset(Vec3d val) {
-        return new RealBB(front, rear, width, height, yaw, centerX+val.x, centerY+val.y, centerZ+val.z, heightMap);
-    }
-    
-    @Override
-    public double calculateXOffset(IBoundingBox other, double offsetX) {
-        return 0;
-    }
-    @Override
+	@Override
+	public RealBB offset(Vec3d val) {
+		return new RealBB(front, rear, width, height, yaw, centerX+val.x, centerY+val.y, centerZ+val.z, heightMap, this.min.add(val), this.center.add(val), this.max.add(val));
+	}
+	
+	@Override
+	public double calculateXOffset(IBoundingBox other, double offsetX) {
+		return 0;
+	}
+	@Override
     public double calculateYOffset(IBoundingBox other, double offsetY) {
         double hack = 0.05;
         Double intersect = intersectsAt(other.min().subtract(hack, 0, hack), other.max().add(hack, 0, hack), true).getRight();

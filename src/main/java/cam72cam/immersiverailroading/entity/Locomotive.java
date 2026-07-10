@@ -74,7 +74,10 @@ public abstract class Locomotive extends FreightTank {
 	@TagField("cogging")
 	private boolean cogging = false;
 
-	protected boolean slipping = false;
+	@TagSync
+    @TagField("slipping")
+    public boolean slipping = false;
+	private double cachedWheelSlipDelta = 0;
 	
     @TagSync
     @TagField("sanding")
@@ -445,25 +448,32 @@ public abstract class Locomotive extends FreightTank {
                     }
                 }
             }
-		}
-
-        this.distanceTraveled += simulateWheelSlip();
-		
-		if (sandingKeyTimeout > 0) {
-            sandingKeyTimeout--;
-        }
-        isSanding = false;
-        sandingKey = (sandingKey || isSanding()) && !(this instanceof HandCar);
-        if (sandingKey) {
-            ItemStack stack = this.cargoItems.get(2);
-            if (sandTime == 0) {
-                stack.setCount(stack.getCount() - 1);
-                sandTime = maxSandTime();
+            
+            if (getTickCount() % 5 == 0) {
+            	isSanding = (sandingKey || isSandingWidgetActive()) && !(this instanceof HandCar);
+            }
+		} else {
+			if (isSanding) {
+                ItemStack stack = this.cargoItems.get(2);
+                if (sandTime == 0) {
+                    stack.setCount(stack.getCount() - 1);
+                    sandTime = maxSandTime();
+                }
+                if (stack.getCount() > 0 || !Config.isFuelRequired(gauge)) {
+                    sandTime--;
+                }
             }
             if (stack.getCount() > 0 || !Config.isFuelRequired(gauge)) {
                 sandTime--;
                 isSanding = true;
             }
+		}
+		
+		cachedWheelSlipDelta = simulateWheelSlip();
+        this.distanceTraveled += getWheelSlipDelta();
+        
+        if (sandingKeyTimeout > 0) {
+            sandingKeyTimeout--;
         }
 	}
     
@@ -501,14 +511,9 @@ public abstract class Locomotive extends FreightTank {
 
 	/** Maximum force that can be between the wheels and the rails before it slips */
 	protected final double getStaticTractiveEffort() {        
-        return getDefinition().getStartingTractionNewtons(gauge)
-                * Config.ConfigBalance.tractionMultiplier * adhesionCoefficient();
+        return getDefinition().getStartingTractionNewtons(gauge);
     }
 	
-	public float adhesionCoefficient() {
-        float adhMult = 1;
-        World world = getWorld();
-        Vec3i blockPos = getBlockPosition();
         if (world.isPrecipitating() && world.canSeeSky(blockPos)) {
             if (world.isRaining(blockPos))
                 adhMult *= 0.7f;
@@ -533,7 +538,11 @@ public abstract class Locomotive extends FreightTank {
         double adhesionFactor = appliedTractiveEffort / staticTractiveEffort;
         return Math.copySign((adhesionFactor) / 5, getReverser());
     }
-
+    
+    public double getWheelSlipDelta() {
+    	return cachedWheelSlipDelta;
+    }
+	
     public double getTractiveEffortNewtons(Speed speed) {
         if (!this.isBuilt()
                 || Math.abs(speed.minecraft()) > this.getDefinition().getMaxSpeed(gauge).minecraft()
