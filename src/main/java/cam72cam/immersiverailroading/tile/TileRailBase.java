@@ -265,17 +265,8 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 
 	private final SingleCache<Vec3i, Vec3i> parentCache = new SingleCache<>(parent -> parent.add(getPos()));
 	public Vec3i getParent() {
-		if (parent == null) {
-			World world = getWorld();
-			if (ticksExisted > 60 && world.isServer) {
-				ImmersiveRailroading.warn("Invalid block without parent");
-				// Might be null during init
-				world.setToAir(getPos());
-			}
-			return null;
-		}
-		// Assume if pos changes (piston? WE?) the TE is re-initialized
-		return parentCache.get(parent);
+		World world = getWorld();
+		return getParent(world);
 	}
 	
 	public Vec3i getParent(World world) {
@@ -402,6 +393,10 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 	*/
 	
 	public TileRail getParentTile() {
+		return getParentTile(true);
+	}
+	
+	public TileRail getParentTile(boolean forceLoad) {
 	    Vec3i currentParent = this.getParent();
 	    if (currentParent == null) {
 	        parentTileCache = null;
@@ -409,13 +404,12 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 	        return null;
 	    }
 	    
-	    if (parentTileCache != null 
-	            && currentParent.equals(parentTileCacheKey) 
-	            && !parentTileCache.internal.isInvalid()) {
+	    if (parentTileCache != null && currentParent.equals(parentTileCacheKey) && getWorld().isBlock(currentParent, IRBlocks.BLOCK_RAIL)) {
 	        return parentTileCache;
 	    }
 	    
-	    if (!getWorld().isBlockLoaded(currentParent)) {
+	    // TODO Jeronimo check functionality
+	    if (!forceLoad && !getWorld().isBlockLoaded(currentParent)) {
 	        return null;
 	    }
 	    
@@ -1196,9 +1190,9 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 
 		TagCompound data = te.getReplaced();
 		while (true) {
-			TileRail teParent = te.getParentTile();
-			if (teParent != null && teParent.getParentTile() != null) {
-				TileRail switchTile = te.getParentTile();
+			TileRail teParent = te.getParentTile(false);
+			if (teParent != null && teParent.getParentTile(false) != null) {
+				TileRail switchTile = te.getParentTile(false);
 				if (te instanceof TileRail) {
 					switchTile = (TileRail) te;
 				}
