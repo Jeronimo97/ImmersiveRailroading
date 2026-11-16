@@ -78,7 +78,7 @@ public class SpawnUtil {
 					moveable.setRotationYaw(VecUtil.toWrongYaw(front.subtract(rear)));
 					float pitch = (-VecUtil.toPitch(front.subtract(rear)) - 90);
 					if (DegreeFuncs.delta(pitch, 0) > 90) {
-						pitch = 180 - pitch;
+						pitch -= 180;
 					}
 					moveable.setRotationPitch(pitch);
 
@@ -185,7 +185,7 @@ public class SpawnUtil {
 						moveable.setRotationYaw(VecUtil.toWrongYaw(front.subtract(rear)));
 						float pitch = (-VecUtil.toPitch(front.subtract(rear)) - 90);
 						if (DegreeFuncs.delta(pitch, 0) > 90) {
-							pitch = 180 - pitch;
+							pitch -= 180;
 						}
 						moveable.setRotationPitch(pitch);
 
