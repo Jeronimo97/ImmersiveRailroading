@@ -365,6 +365,10 @@ public class EntityRollingStock extends CustomEntity implements ITickable, IClic
 		this.tag = tag;
 	}
 
+	public void setEntityTag(String tag) {
+		this.tag = tag;
+	}
+
 
 	private static class ControlPositionMapper implements TagMapper<Map<String, Pair<Boolean, Float>>> {
 		@Override
