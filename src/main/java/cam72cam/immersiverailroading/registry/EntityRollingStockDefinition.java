@@ -53,7 +53,6 @@ public abstract class EntityRollingStockDefinition {
     private final Class<? extends EntityRollingStock> type;
 
     public final List<String> itemGroups;
-    public List<String> addScripts;
     public Map<String, String> textureNames;
     public float dampeningAmount;
     public Gauge recommended_gauge;
@@ -76,7 +75,6 @@ public abstract class EntityRollingStockDefinition {
     public float darken;
     public Identifier modelLoc;
     protected StockModel<?, ?> stockModel;
-    public Identifier script;
     private float bogeyFront;
     private float bogeyRear;
     private float couplerOffsetFront;

@@ -122,7 +122,7 @@ public class SpawnUtil {
 	}
 	
 	public static ClickResult placeUnit(Player player, Player.Hand hand, World worldIn, Vec3i pos, UnitDefinition unit) {
-	    ItemRollingStock.Data data = new ItemRollingStock.Data(player.getHeldItem(hand));
+	    ItemMultipleUnit.Data data = new ItemMultipleUnit.Data(player.getHeldItem(hand));
 	    Vec3d spawnPos = new Vec3d(pos);
 
 		for (UnitDefinition.Stock rollingStock : unit.unitList) {

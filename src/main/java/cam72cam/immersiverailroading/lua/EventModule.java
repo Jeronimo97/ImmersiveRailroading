@@ -46,7 +46,7 @@ public class EventModule implements LuaModule {
         Varargs varargs = args.subargs(2);
 
         if (stock != null) {
-            stock.mapTrain(stock, false, stock -> ((EntityScriptableRollingStock) stock).triggerEvent(funcName, varargs));
+            //stock.mapTrain(stock, false, stock -> ((EntityScriptableRollingStock) stock).triggerEvent(funcName, varargs));
         } else {
             event.triggerEvent(funcName, varargs);
         }
@@ -75,7 +75,7 @@ public class EventModule implements LuaModule {
         if (coupled == null) {
             return LuaValue.NIL;
         }
-        coupled.triggerEvent(functionName, args.subargs(3));
+        //coupled.triggerEvent(functionName, args.subargs(3));
         return LuaValue.NIL;
     }
 
