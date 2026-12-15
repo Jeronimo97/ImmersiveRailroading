@@ -25,6 +25,7 @@ base.archivesName = archive_base_name
 
 dependencies {
     umcShade files('libs/luaj-jse-3.0.2.jar')
+    umcShade 'de.poizy:luaj-ir:3.1.1'
 }
 
 apply from: 'ImmersiveRailroadingIntegration/dependencies.gradle'

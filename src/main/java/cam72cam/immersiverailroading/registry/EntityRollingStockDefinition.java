@@ -33,6 +33,8 @@ import cam72cam.mod.serialization.TagMapped;
 import cam72cam.mod.sound.ISound;
 import cam72cam.mod.text.TextUtil;
 import cam72cam.mod.world.World;
+import de.poizzy.luaj.Prototype;
+import de.poizzy.luaj.compiler.LuaC;
 
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -51,7 +53,6 @@ public abstract class EntityRollingStockDefinition {
     private final Class<? extends EntityRollingStock> type;
 
     public final List<String> itemGroups;
-    public List<String> addScripts;
     public Map<String, String> textureNames;
     public float dampeningAmount;
     public Gauge recommended_gauge;
@@ -74,7 +75,6 @@ public abstract class EntityRollingStockDefinition {
     public float darken;
     public Identifier modelLoc;
     protected StockModel<?, ?> stockModel;
-    public Identifier script;
     private float bogeyFront;
     private float bogeyRear;
     private float couplerOffsetFront;
@@ -126,6 +126,10 @@ public abstract class EntityRollingStockDefinition {
     public SoundDefinition brakeLowSpeedSound;
     public SoundDefinition brakeShoeSound;
     public SoundDefinition brakePressureSound;
+
+    public Identifier script;
+    public List<String> addScripts;
+    public List<ScriptDefinition> scripts;
 
     public List<AnimationDefinition> animations;
     public Map<String, Float> cgDefaults;
@@ -342,6 +346,29 @@ public abstract class EntityRollingStockDefinition {
         }
     }
 
+    public class ScriptDefinition {
+        public final String name;
+        public final Prototype compiledScript;
+        public final ScriptType type;
+
+
+        public ScriptDefinition(Identifier location, ScriptType type) {
+            this.type = type;
+            this.name = new File(location.getPath()).getName();
+
+            try (InputStream input = location.getResourceStream()) {
+                this.compiledScript = LuaC.instance.compile(input, name);
+            } catch (Exception e) {
+                throw new RuntimeException(String.format("An error occurred while compiling script %s of stock %s", name, defID), e);
+            }
+        }
+    }
+
+    public enum ScriptType {
+        MAIN,
+        MODULE
+    }
+
     public EntityRollingStockDefinition(Class<? extends EntityRollingStock> type, String defID, DataBlock data) throws Exception {
         this.type = type;
         this.defID = defID;
@@ -471,6 +498,24 @@ public abstract class EntityRollingStockDefinition {
         DataBlock tex_variants = data.getBlock("tex_variants");
         if (tex_variants != null) {
             tex_variants.getValueMap().forEach((key, value) -> textureNames.put(value.asString(), key));
+        }
+
+        Identifier mainScript = data.getValue("script").asIdentifier();
+        if (mainScript != null && mainScript.canLoad()) {
+            scripts = new ArrayList<>();
+            scripts.add(new ScriptDefinition(mainScript, ScriptType.MAIN));
+        }
+
+
+        if (scripts != null) {
+            List<DataBlock.Value> modules = data.getValues("add_scripts");
+            if (modules != null) {
+                modules.forEach(l -> {
+                    String relative = l.asString();
+                    Identifier location = mainScript.getRelative(relative);
+                    scripts.add(new ScriptDefinition(location, ScriptType.MODULE));
+                });
+            }
         }
 
         try {
@@ -1177,7 +1222,7 @@ public abstract class EntityRollingStockDefinition {
      * @return Stock Weight in Kg
      */
     public int getWeight(Gauge gauge) {
-        return (int) Math.ceil(gauge.scale() * this.weight);
+        return (int) Math.ceil(gauge.scaleCubic() * this.weight);
     }
 
     public double getHeight(Gauge gauge) {

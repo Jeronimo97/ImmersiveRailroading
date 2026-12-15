@@ -23,7 +23,6 @@ import cam72cam.immersiverailroading.textfield.TextFieldConfig;
 import cam72cam.immersiverailroading.thirdparty.trackapi.IRPathingData;
 import cam72cam.mod.entity.Player;
 import cam72cam.immersiverailroading.thirdparty.trackapi.ITrack;
-import cam72cam.mod.util.DegreeFuncs;
 import cam72cam.mod.world.World;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.ItemStack;
@@ -31,6 +30,9 @@ import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
 
 public class SpawnUtil {
+    
+    private static final double MIN_DELTA_SQ = 1e-4;
+    
 	public static ClickResult placeStock(Player player, Player.Hand hand, World worldIn, Vec3i pos, EntityRollingStockDefinition def, List<ItemComponentType> list) {
 		ItemRollingStock.Data data = new ItemRollingStock.Data(player.getHeldItem(hand));
 
@@ -74,15 +76,16 @@ public class SpawnUtil {
 					centerte.getNextPosition(rearTemp, VecUtil.fromWrongYaw(rearDistance, yaw), spawnGauge);
 					Vec3d front = frontTemp.getUMCPos();
 					Vec3d rear = rearTemp.getUMCPos();
-
-					moveable.setRotationYaw(VecUtil.toWrongYaw(front.subtract(rear)));
-					float pitch = (-VecUtil.toPitch(front.subtract(rear)) - 90);
-					if (DegreeFuncs.delta(pitch, 0) > 90) {
-						pitch = 180 - pitch;
+					Vec3d delta = front.subtract(rear);
+					
+					if (!isDirectionValid(delta)) {
+					    player.sendMessage(ChatText.STOCK_WRONG_PLACEMENT.getMessage());
+					    return ClickResult.REJECTED;
 					}
-					moveable.setRotationPitch(pitch);
-
-					moveable.setPosition(rear.add(front.subtract(rear).scale(frontDistance / (frontDistance - rearDistance))));
+					
+					moveable.setRotationYaw(VecUtil.toWrongYaw(delta));
+					moveable.setRotationPitch(VecUtil.toPitch(delta));
+					moveable.setPosition(rear.add(delta.scale(frontDistance / (frontDistance - rearDistance))));
 
 					ITrack frontte = ITrack.get(worldIn, front, true);
 					if (frontte != null) {
@@ -122,15 +125,14 @@ public class SpawnUtil {
 	}
 	
 	public static ClickResult placeUnit(Player player, Player.Hand hand, World worldIn, Vec3i pos, UnitDefinition unit) {
-		Vec3d spawnPos = new Vec3d(pos);
+	    ItemMultipleUnit.Data data = new ItemMultipleUnit.Data(player.getHeldItem(hand));
+	    Vec3d spawnPos = new Vec3d(pos);
 
 		for (UnitDefinition.Stock rollingStock : unit.unitList) {
 			EntityRollingStockDefinition def = rollingStock.definition;
 			boolean isFlipped = rollingStock.direction.getDirection();
 
 			List<ItemComponentType> list = def.getItemComponents();
-
-			ItemMultipleUnit.Data data = new ItemMultipleUnit.Data(player.getHeldItem(hand));
 
 			ITrack initte = ITrack.get(worldIn, spawnPos.add(0, 0.7, 0), true);
 			if (initte == null) {
@@ -171,8 +173,7 @@ public class SpawnUtil {
 				// Set default control group values
 				rollingStock.controlGroup.forEach(stock::setControlPosition);
 
-				if (stock instanceof EntityMoveableRollingStock) {
-					EntityMoveableRollingStock moveable = (EntityMoveableRollingStock)stock;
+				if (stock instanceof EntityMoveableRollingStock moveable) {
 					ITrack centerte = ITrack.get(worldIn, center.getUMCPos(), true);
 					if (centerte != null) {
 						float frontDistance = moveable.getDefinition().getBogeyFront(gauge);
@@ -183,15 +184,11 @@ public class SpawnUtil {
 						centerte.getNextPosition(rearTemp, VecUtil.fromWrongYaw(rearDistance, yaw), spawnGauge);
 						Vec3d front = frontTemp.getUMCPos();
 						Vec3d rear = rearTemp.getUMCPos();
+						Vec3d delta = front.subtract(rear);
 
-						moveable.setRotationYaw(VecUtil.toWrongYaw(front.subtract(rear)));
-						float pitch = (-VecUtil.toPitch(front.subtract(rear)) - 90);
-						if (DegreeFuncs.delta(pitch, 0) > 90) {
-							pitch = 180 - pitch;
-						}
-						moveable.setRotationPitch(pitch);
-
-						moveable.setPosition(rear.add(front.subtract(rear).scale(frontDistance / (frontDistance - rearDistance))));
+						moveable.setRotationYaw(VecUtil.toWrongYaw(delta));
+						moveable.setRotationPitch(VecUtil.toPitch(delta));
+						moveable.setPosition(rear.add(delta.scale(frontDistance / (frontDistance - rearDistance))));
 
 						ITrack frontte = ITrack.get(worldIn, front, true);
 						if (frontte != null) {
@@ -267,4 +264,10 @@ public class SpawnUtil {
 
 		return ClickResult.ACCEPTED;
 	}
+	
+	private static boolean isDirectionValid(Vec3d delta) {
+	    double lenSq = delta.x * delta.x + delta.z * delta.z;
+	    return lenSq >= MIN_DELTA_SQ && !Double.isInfinite(lenSq);
+	}
+	
 }
