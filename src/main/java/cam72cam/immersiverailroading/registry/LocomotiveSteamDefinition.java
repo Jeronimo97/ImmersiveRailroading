@@ -137,7 +137,7 @@ public class LocomotiveSteamDefinition extends LocomotiveDefinition {
     }
     
     public double getPistonDiameter(final Gauge gauge) {
-        return pistonDiameter * gauge.scale() * internal_inv_scale;
+        return pistonDiameter * gauge.scaleSquare() * internal_inv_scale * internal_inv_scale;
     }
 
     public double getPistonStroke(final Gauge gauge) {
@@ -145,7 +145,7 @@ public class LocomotiveSteamDefinition extends LocomotiveDefinition {
     }
 
     public double getWheelDiameter(final Gauge gauge) {
-        return wheelDiameter * gauge.scale() * internal_inv_scale;
+        return wheelDiameter * gauge.scaleSquare() * internal_inv_scale * internal_inv_scale;
     }
 
     public int getCylinderCount() {

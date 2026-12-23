@@ -59,24 +59,26 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
             factorOfAdhesion = 0;
         } else {
             if (properties.getValue("horsepower").asFloat() != null) {
-                power_kW = properties.getValue("horsepower").asFloat() * PowerDisplayType.hpToKW * internal_inv_scale;
+                power_kW = properties.getValue("horsepower").asFloat() * PowerDisplayType.hpToKW;
             } else if (properties.getValue("power_hp").asFloat() != null) {
-                power_kW = properties.getValue("power_hp").asFloat() * PowerDisplayType.hpToKW * internal_inv_scale;
+                power_kW = properties.getValue("power_hp").asFloat() * PowerDisplayType.hpToKW;
             } else if (properties.getValue("power_ps").asFloat() != null) {
-                power_kW = properties.getValue("power_ps").asFloat() * PowerDisplayType.PSToKW * internal_inv_scale;
+                power_kW = properties.getValue("power_ps").asFloat() * PowerDisplayType.PSToKW;
             } else if (properties.getValue("power_kw").asFloat() != null) {
-                power_kW = properties.getValue("power_kw").asFloat() * internal_inv_scale;
+                power_kW = properties.getValue("power_kw").asFloat();
             } else {
-                power_kW = properties.getValue("power_w").asFloat() / 1000 * internal_inv_scale;
+                power_kW = properties.getValue("power_w").asFloat() / 1000;
             }
+            power_kW *= cubic_inv_scale;
 
             if (properties.getValue("tractive_effort_lbf").asFloat() != null) {
-                traction_N = properties.getValue("tractive_effort_lbf").asFloat() * ForceDisplayType.lbfToNewton * internal_inv_scale;
+                traction_N = properties.getValue("tractive_effort_lbf").asFloat() * ForceDisplayType.lbfToNewton;
             } else if (properties.getValue("tractive_effort_kn").asFloat() != null) {
-                traction_N = properties.getValue("tractive_effort_kn").asFloat() * 1000 * internal_inv_scale;
+                traction_N = properties.getValue("tractive_effort_kn").asFloat() * 1000;
             } else {
-                traction_N = properties.getValue("tractive_effort_n").asFloat() * internal_inv_scale;
+                traction_N = properties.getValue("tractive_effort_n").asFloat();
             }
+            traction_N *= cubic_inv_scale;
 
             factorOfAdhesion = properties.getValue("factor_of_adhesion").asDouble(4);
             maxSpeed = Speed.fromMetric(properties.getValue("max_speed_kmh").asDouble() * internal_inv_scale);
@@ -116,18 +118,18 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
     }
 
     public float getHorsePower(Gauge gauge) {
-        return (float) (gauge.scale() * this.power_kW * PowerDisplayType.kWToHp);
+        return (float) (gauge.scaleCubic() * this.power_kW * PowerDisplayType.kWToHp);
     }
 
     public float getWatt(Gauge gauge) {
-        return (float) (gauge.scale() * this.power_kW * 1000);
+        return (float) (gauge.scaleCubic() * this.power_kW * 1000);
     }
 
     /**
      * @return tractive effort in newtons
      */
     public float getStartingTractionNewtons(Gauge gauge) {
-        return (float) (gauge.scale() * this.traction_N);
+        return (float) (gauge.scaleCubic() * this.traction_N);
     }
 
     public Speed getMaxSpeed(Gauge gauge) {
