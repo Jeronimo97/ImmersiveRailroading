@@ -563,6 +563,7 @@ public class SimulationState {
 
         if (ConfigDebug.debugLogging) {
         	System.out.println("Stock: " + config.debugID);
+        	System.out.println("Default Newtons: " + defaultNewtons);
             System.out.println("Rolling Resistance: " + rollingResistanceNewtons);
             System.out.println("Block Resistance: " + blockResistanceNewtons);
             System.out.println("Brake Cylinder: " + brakeCylinderNewtons);
