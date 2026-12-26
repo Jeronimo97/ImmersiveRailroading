@@ -22,6 +22,7 @@ import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Vec3d;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.serialization.TagMapper;
@@ -258,7 +259,7 @@ public class LocomotiveSteam extends Locomotive {
             // Only drain 10mb at a time from the tender
 			int desiredDrain = 10;
 			if (getTankCapacity().MilliBuckets() - getServerLiquidAmount() >= 10) {
-				theTank.drain(tender.theTank, desiredDrain, false);
+				theTank.drain(tender.theTank, desiredDrain, TransferContext.EXECUTE);
 			}
 
 			if (this.getTickCount() % 20 == 0 && this.isAutoFeedEnabled()) {
@@ -268,8 +269,8 @@ public class LocomotiveSteam extends Locomotive {
 						for (int tenderSlot = 0; tenderSlot < tender.cargoItems.getSlotCount(); tenderSlot ++) {
 							if (this.cargoItems.get(slot).is(tender.cargoItems.get(tenderSlot))) {
 								if (this.cargoItems.get(slot).getLimit() > this.cargoItems.get(slot).getCount()) {
-									ItemStack extracted = tender.cargoItems.extract(tenderSlot, 1, false);
-									this.cargoItems.insert(slot, extracted, false);
+									ItemStack extracted = tender.cargoItems.extract(tenderSlot, 1, TransferContext.EXECUTE);
+									this.cargoItems.insert(slot, extracted, TransferContext.EXECUTE);
 								}
 							}
 						}
@@ -379,13 +380,13 @@ public class LocomotiveSteam extends Locomotive {
 		}
 		
 		if (waterUsed != 0) {
-            waterUsed *= Config.ConfigBalance.locoWaterUsage;
-            waterUsed += drainRemainder;
-            if (waterUsed > 0 && theTank.getContents() != null) {
-                theTank.drain(new FluidStack(theTank.getContents().getFluid(), (int) Math.floor(waterUsed)), false);
-                drainRemainder = waterUsed % 1;
-            }
-        }
+			waterUsed *= Config.ConfigBalance.locoWaterUsage;
+			waterUsed += drainRemainder;
+			if (waterUsed > 0 && theTank.getContents() != null) {
+				theTank.drain(new FluidStack(theTank.getContents().getFluid(), (int) Math.floor(waterUsed)), TransferContext.EXECUTE);
+				drainRemainder = waterUsed % 1;
+			}
+		}
 		
 		setBoilerPressureBar(boilerPressurePSI * PressureDisplayType.psiToBar);
 		setBoilerTemperature(Math.max(boilerTemperature, ambientTemperature()));

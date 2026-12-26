@@ -16,6 +16,7 @@ import cam72cam.mod.entity.sync.TagSync;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.Fuzzy;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagField;
 
 import java.util.List;
@@ -163,7 +164,7 @@ public abstract class Freight extends EntityScriptableRollingStock {
                   ItemStack stack = entity.getContent();
                   ItemStack remaining = stack;
                   for (int i = tankOffset; i < inventorySize; i++) {
-                      if ((remaining = cargoItems.insert(i, remaining, false)).getCount() == 0) {
+                      if ((remaining = cargoItems.insert(i, remaining, TransferContext.EXECUTE)).getCount() == 0) {
                           //All items are gone, goodbye
                           entity.kill();
                           return;

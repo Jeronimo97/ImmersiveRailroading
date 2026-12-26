@@ -35,6 +35,7 @@ import cam72cam.mod.net.Packet;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.serialization.*;
 import cam72cam.mod.math.Plane;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.sound.Audio;
 import cam72cam.mod.sound.SoundCategory;
@@ -48,6 +49,7 @@ import cam72cam.mod.world.World;
 import org.apache.commons.lang3.ArrayUtils;
 import org.luaj.vm2.LuaValue;
 
+import java.security.Permissions;
 import java.util.*;
 import java.util.function.Predicate;
 
@@ -719,6 +721,11 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 		return null;
 	}
 
+	@Override
+	public boolean shouldTickOnClient() {
+		return false;
+	}
+
 	@SuppressWarnings("incomplete-switch")
     @Override
 	public void update() {
@@ -844,7 +851,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 						if (stock == null) {
 							break;
 						}
-						stock.theTank.drain(this.bufferTank, 300, false);
+						stock.theTank.drain(this.bufferTank, 300, TransferContext.EXECUTE);
 
 						for (Facing side : Facing.values()) {
 							Vec3i posOff = pos.offset(side);
@@ -854,7 +861,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 							}
 							List<ITank> tanks = world.getTank(posOff);
 							if (tanks != null) {
-								tanks.forEach(tank -> this.bufferTank.drain(tank, 100, false));
+								tanks.forEach(tank -> this.bufferTank.drain(tank, 100, TransferContext.EXECUTE));
 							}
 						}
 					}
@@ -865,7 +872,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 						if (stock == null) {
 							break;
 						}
-						stock.theTank.fill(this.bufferTank, 300, false);
+						stock.theTank.fill(this.bufferTank, 300, TransferContext.EXECUTE);
 
 						for (Facing side : Facing.values()) {
 							Vec3i posOff = pos.offset(side);
@@ -875,7 +882,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 							}
 							List<ITank> tanks = world.getTank(posOff);
 							if (tanks != null) {
-								tanks.forEach(tank -> this.bufferTank.fill(tank, 100, false));
+								tanks.forEach(tank -> this.bufferTank.fill(tank, 100, TransferContext.EXECUTE));
 							}
 						}
 					}
