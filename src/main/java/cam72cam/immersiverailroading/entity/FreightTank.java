@@ -76,9 +76,9 @@ public abstract class FreightTank extends Freight {
 	public void setLiquidAmount(int fluidAmount, String fluidType) {
 	    int diff = fluidAmount - this.fluidAmount;
 	    if (diff > 0)
-	        this.theTank.fill(new FluidStack((fluidType != null ? Fluid.getFluid(fluidType) : getLiquid()), diff), false);
+	        this.theTank.fill(new FluidStack((fluidType != null ? Fluid.getFluid(fluidType) : getLiquid()), diff), TransferContext.EXECUTE);
 	    else if (diff < 0)
-	        this.theTank.drain(new FluidStack((fluidType != null ? Fluid.getFluid(fluidType) : getLiquid()), diff * (-1)), false);
+	        this.theTank.drain(new FluidStack((fluidType != null ? Fluid.getFluid(fluidType) : getLiquid()), diff * (-1)), TransferContext.EXECUTE);
 	}
 	
 	public Fluid getLiquid() {

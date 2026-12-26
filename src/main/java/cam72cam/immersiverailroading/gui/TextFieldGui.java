@@ -14,8 +14,8 @@ import cam72cam.mod.entity.Player;
 import cam72cam.mod.gui.helpers.GUIHelpers;
 import cam72cam.mod.gui.screen.*;
 import cam72cam.mod.math.Vec3d;
-import cam72cam.mod.model.common.mesh.Face;
-import cam72cam.mod.model.common.util.FaceAccessor;
+import cam72cam.mod.model.mesh.Face;
+import cam72cam.mod.model.util.FaceAccessor;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.resource.Identifier;
 

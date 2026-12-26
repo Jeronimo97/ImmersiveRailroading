@@ -3,12 +3,14 @@ package cam72cam.immersiverailroading.font;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.resource.Identifier;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.Gson;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
 import java.io.*;
 import java.lang.reflect.Type;
 import java.util.HashMap;

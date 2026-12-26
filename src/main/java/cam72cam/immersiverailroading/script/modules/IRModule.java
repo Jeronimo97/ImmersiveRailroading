@@ -17,7 +17,7 @@ import cam72cam.immersiverailroading.textfield.library.RGBA;
 import cam72cam.immersiverailroading.util.Speed;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.math.Vec3d;
-import cam72cam.mod.model.common.mesh.ModelGroup;
+import cam72cam.mod.model.mesh.ModelGroup;
 import cam72cam.mod.resource.Identifier;
 import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;

@@ -2,9 +2,9 @@ package cam72cam.immersiverailroading.textfield.library;
 
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.util.VecUtil;
+import cam72cam.mod.math.Vec2f;
 import cam72cam.mod.math.Vec3d;
-import cam72cam.mod.model.common.mesh.Face;
-import cam72cam.mod.model.obj.Vec2f;
+import cam72cam.mod.model.mesh.Face;
 import cam72cam.mod.serialization.*;
 import org.apache.commons.lang3.tuple.Pair;
 
