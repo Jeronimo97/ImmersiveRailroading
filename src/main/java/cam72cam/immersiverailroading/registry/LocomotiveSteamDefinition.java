@@ -33,6 +33,7 @@ public class LocomotiveSteamDefinition extends LocomotiveDefinition {
     private double wheelDiameter;
     private int cylinderCount;
     private boolean basicChestDrain;
+    private float throttleMultiplier;
 
     public LocomotiveSteamDefinition(String defID, DataBlock data) throws Exception {
         super(LocomotiveSteam.class, defID, data);
@@ -92,6 +93,7 @@ public class LocomotiveSteamDefinition extends LocomotiveDefinition {
         pressure = hasCustom ? null : sounds.getValue("pressure").asIdentifier();
         bell = SoundDefinition.getOrDefault(sounds, "bell");
         cylinder_drain = hasCustom ? null : sounds.getValue("cylinder_drain").asIdentifier();
+        throttleMultiplier = properties.getValue("throttle_multiplier").asFloat(1f);
 
         List<DataBlock> quilling = sounds.getBlocks("quilling");
         if (quilling != null) {
@@ -154,5 +156,9 @@ public class LocomotiveSteamDefinition extends LocomotiveDefinition {
     
     public boolean getBasicChestDrain() {
         return basicChestDrain;
+    }
+    
+    public float getThrottleMultiplier() {
+        return throttleMultiplier;
     }
 }
