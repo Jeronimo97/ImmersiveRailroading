@@ -188,7 +188,7 @@ public class LocomotiveSteam extends Locomotive {
     
     private void chestPressureCalc() {
         float pressure = getChestPressureBar();
-        float throttle = getThrottle();
+        float throttle = getThrottle() * getDefinition().getThrottleMultiplier();
         if (throttle == 0 && pressure == 0)
             return;
         double speedPercent = speedPercent(super.getCurrentSpeed());
