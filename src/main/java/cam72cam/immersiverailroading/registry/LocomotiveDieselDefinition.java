@@ -20,6 +20,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
     public SoundDefinition idle;
     public SoundDefinition running;
     public SoundDefinition horn;
+    private SoundDefinition hornLow;
     private double fuelCapacity_l;
     private int fuelEfficiency;
     private Map<Fluid, Integer> overriddenFuels;
@@ -88,6 +89,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
         running = SoundDefinition.getOrDefault(sounds, "running");
         enginePitchRange = sounds.getValue("engine_pitch_range").asFloat();
         horn = SoundDefinition.getOrDefault(sounds, "horn");
+        hornLow = SoundDefinition.getOrDefault(sounds, "horn_low");
     }
 
     @Override
@@ -144,5 +146,9 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
     
     public Map<Fluid, Integer> getOverriddenFuels() {
         return overriddenFuels;
+    }
+    
+    public SoundDefinition getHornLow() {
+        return hornLow;
     }
 }
