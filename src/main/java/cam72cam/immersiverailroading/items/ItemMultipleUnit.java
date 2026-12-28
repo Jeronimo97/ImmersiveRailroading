@@ -7,6 +7,7 @@ import cam72cam.immersiverailroading.registry.DefinitionManager;
 import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
 import cam72cam.immersiverailroading.registry.LocomotiveDefinition;
 import cam72cam.immersiverailroading.registry.UnitDefinition;
+import cam72cam.immersiverailroading.registry.UnitDefinition.Stock;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.CreativeTab;
@@ -123,14 +124,18 @@ public class ItemMultipleUnit extends BaseItemRollingStock {
                 for (UnitDefinition unitDefinition : DefinitionManager.getUnits()) {
                     ItemStack stack = new ItemStack(this, 1);
                     Data data = new Data(stack);
-                    EntityRollingStockDefinition firstDef = unitDefinition.unitList.getFirst().definition;
-                    data.name = unitDefinition.defId;
-                    data.def = firstDef;
-                    data.gauge = firstDef.recommended_gauge;
-                    data.multipleUnit = true;
-                    data.write();
+                    LinkedList<Stock> units = unitDefinition.unitList;
+                    if (!units.isEmpty()) {
+                        EntityRollingStockDefinition firstDef = units.getFirst().definition;
+                        data.name = unitDefinition.defId;
+                        data.def = firstDef;
+                        data.gauge = firstDef.recommended_gauge;
+                        data.multipleUnit = true;
+                        data.write();
 
-                    items.add(stack);
+                        items.add(stack);
+                    }
+                    
                 }
             }
         }
