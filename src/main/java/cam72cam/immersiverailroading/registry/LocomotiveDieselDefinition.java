@@ -73,7 +73,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
                 overriddenFuels = Collections.emptyMap();
             }
             hasDynamicTractionControl = properties.getValue("dynamic_traction_control").asBoolean();
-            rpmDelta = properties.getValue("rpm_delta").asFloat(0.01f);
+            rpmDelta = properties.getValue("rpm_delta").asFloat(1f);
         } else {
             fuelCapacity_l = 0;
             overriddenFuels = Collections.emptyMap();

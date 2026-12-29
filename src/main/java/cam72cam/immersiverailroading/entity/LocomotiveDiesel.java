@@ -304,7 +304,7 @@ public class LocomotiveDiesel extends Locomotive {
 		if (this.relativeRPM > absThrottle) {
 			this.relativeRPM -= Math.min(0.01f, this.relativeRPM - absThrottle);
 		} else if (this.relativeRPM < absThrottle) {
-			this.relativeRPM += Math.min(def.getRPMDelta(), absThrottle - this.relativeRPM);
+			this.relativeRPM += Math.min(0.005f * def.getRPMDelta(), absThrottle - this.relativeRPM);
 		}
 		if (getWorld().isClient) {
 			return;
