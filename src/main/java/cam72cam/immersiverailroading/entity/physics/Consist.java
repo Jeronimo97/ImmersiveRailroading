@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.entity.physics;
 
+import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.Config.ImmersionConfig;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock;
@@ -517,8 +518,8 @@ public class Consist {
                                 		trainLength += s.config.hasEpBrake ? 1 : s.config.length;
                                     }
 
-                                    float fastBrake =   1.37f / trainLength;
-                                    float normalBrake = 0.192f / trainLength;
+                                    float fastBrake = Config.ConfigDebug.fastBrake / trainLength;
+                                    float normalBrake = Config.ConfigDebug.normalBrake / trainLength;
                                     brakePressureDelta = linked.stream().anyMatch(s -> s.config.trainBrakePosition == 1) ? fastBrake : normalBrake;
                                     break;
                                 case INSTANT:

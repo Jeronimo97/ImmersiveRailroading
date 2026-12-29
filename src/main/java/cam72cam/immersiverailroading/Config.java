@@ -356,6 +356,12 @@ public class Config {
 		@Comment("If your map depends on strong charging of detectors then enable this, otherwise set it as false to avoid some synchronization issues")
 		public static boolean detectorOutputStrongCharging = false;
 		
+		@Comment("Temporary: fastBrake speed")
+        public static float fastBrake = 1.37f;
+		
+		@Comment("Temporary: normalBrake speed")
+        public static float normalBrake = 0.192f;
+		
 		}
 	
     public static boolean isFuelRequired(Gauge gauge) {
