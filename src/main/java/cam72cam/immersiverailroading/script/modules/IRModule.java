@@ -638,4 +638,14 @@ public class IRModule implements LuaModule {
     public void setGuiText(LuaValue identifier, LuaValue value) {
         stock.setGuiText(identifier.tostring(), value.tostring());
     }
+    
+    @LuaFunction(module = "IR")
+    public void setBrakeCylinderRate(LuaValue value) {
+        stock.setBrakeCylRate(value.tofloat());
+    }
+    
+    @LuaFunction(module = "IR")
+    public LuaValue setBrakeCylinderRate() {
+        return LuaValue.valueOf(stock.getBrakeCylRate());
+    }
 }

@@ -15,6 +15,7 @@ import cam72cam.immersiverailroading.thirdparty.trackapi.ITrack;
 import cam72cam.immersiverailroading.tile.TileRail;
 import cam72cam.immersiverailroading.tile.TileRailBase;
 import cam72cam.immersiverailroading.util.BlockUtil;
+import cam72cam.immersiverailroading.util.MathUtil;
 import cam72cam.immersiverailroading.thirdparty.trackapi.IRPathingData;
 import cam72cam.immersiverailroading.util.Speed;
 import cam72cam.immersiverailroading.util.VecUtil;
@@ -135,6 +136,7 @@ public class SimulationState {
         private float curveResistanceCoefficient;
         private float dragCoefficient;
         private float dragExponent;
+        private float brakeCylRate;
 
         public Configuration(EntityCoupleableRollingStock stock) {
             debugID = stock.getDefinitionID();
@@ -210,6 +212,7 @@ public class SimulationState {
             this.curveResistanceCoefficient = stock.getCurveCoefficient();
             this.dragCoefficient = stock.getDragCoefficient();
             this.dragExponent = stock.getDragExponent();
+            this.brakeCylRate = stock.getBrakeCylRate();
             
             this.isSingleRelease = stock.isSingleRelease;
         }
@@ -523,10 +526,15 @@ public class SimulationState {
             }
             config.lastTrainBrake = currTrainBrake;
             if (config.isSingleRelease) {
-                cylinderPressure = config.brakeCylinderPressure - 0.01f;
+                cylinderPressure = 0;
             }
         }
-        return config.brakeCylinderPressure = Math.max(cylinderPressure, config.independentBrake);
+        cylinderPressure = Math.max(cylinderPressure, config.independentBrake);
+        
+        float delta = 0.003f * config.brakeCylRate;
+        config.brakeCylinderPressure += MathUtil.clamp(cylinderPressure - config.brakeCylinderPressure, -delta, delta);
+        
+        return config.brakeCylinderPressure = MathUtil.clamp(config.brakeCylinderPressure, 0, 1);
     }
 
     public double frictionNewtons() {

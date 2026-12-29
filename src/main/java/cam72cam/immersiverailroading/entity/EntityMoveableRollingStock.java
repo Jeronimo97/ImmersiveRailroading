@@ -79,6 +79,10 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
     @TagSync
     @TagField("luaBrakingWeight")
     private double luaBrakingWeight = -1;
+    
+    @TagSync(floatPrecision = 5)
+    @TagField("luaBrakeCylRate")
+    private float luaBrakeCylRate = -1;
 
     public long lastCollision = 0;
 
@@ -645,6 +649,14 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
     
     public void setBrakingWeight(double weight) {
         luaBrakingWeight = weight;
+    }
+    
+    public float getBrakeCylRate() {
+        return luaBrakeCylRate == -1 ? getDefinition().getBrakeCylRate() : luaBrakeCylRate;
+    }
+    
+    public void setBrakeCylRate(float rate) {
+        luaBrakeCylRate = rate;
     }
 
     public boolean isSliding() {

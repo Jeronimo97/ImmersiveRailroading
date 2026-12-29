@@ -122,6 +122,7 @@ public abstract class EntityRollingStockDefinition {
     private int speedBrakeSqueal;
     private float curveResistanceCoefficient;
     public float dragCoefficient;
+    private float brake_cylinder_rate;
     
     public SoundDefinition brakeHighSpeedSound;
     public SoundDefinition brakeLowSpeedSound;
@@ -585,6 +586,7 @@ public abstract class EntityRollingStockDefinition {
         speedBrakeSqueal = properties.getValue("speed_brake_squeal").asInteger(45);
         curveResistanceCoefficient = properties.getValue("curve_friction_coefficient").asFloat(1.0f);
         dragCoefficient = properties.getValue("drag_friction_coefficient").asFloat(0.02f);
+        brake_cylinder_rate = properties.getValue("brake_cylinder_rate").asFloat(1f);
         
         script = data.getValue("script").asIdentifier();
 
@@ -1376,5 +1378,9 @@ public abstract class EntityRollingStockDefinition {
     
     public float getDragCoefficient() {
         return dragCoefficient;
+    }
+    
+    public float getBrakeCylRate() {
+        return brake_cylinder_rate;
     }
 }
