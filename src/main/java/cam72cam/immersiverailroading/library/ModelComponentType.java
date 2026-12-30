@@ -109,6 +109,8 @@ public enum ModelComponentType {
 	COUPLER_ENGAGED_X("COUPLER_ENGAGED_#ID#"),
 	CYLINDER_DRAIN_CONTROL_X("(CYLINDER|DRAIN)_(COCK|EXHAUST)_CONTROL_#ID#"),
 	SANDING_CONTROL_X("(SANDING|SAND)_CONTROL_#ID#"),
+	TENDER_FEED_CONTROL_X("TENDER_FEED_#ID#"),
+	EMERGENCY_X("EMERGENCY_#ID#"),
 
 	// Gauges
 	GAUGE_LIQUID_X("GAUGE_LIQUID_#ID#"),
@@ -124,6 +126,12 @@ public enum ModelComponentType {
     GAUGE_CHEST_PRESSURE_X("GAUGE_CHEST_PRESSURE_#ID#"),
     GAUGE_MAGNETIC_BRAKE_X("GAUGE_MAGNETIC_BRAKE_#ID#"),
     GAUGE_SANDING_X("GAUGE_SANDING_#ID#"),
+	GAUGE_EMERGENCY_X("GAUGE_EMERGENCY_#ID#"),
+
+	// Floor
+	FLOOR("FLOOR"),
+	//TODO Find a proper way to implement this
+	//COLLISION("COLLISION"),
 
 	// REST
 	IMMERSIVERAILROADING_BASE_COMPONENT("IMMERSIVERAILROADING_BASE_COMPNOENT"),
@@ -142,7 +150,7 @@ public enum ModelComponentType {
 	}
 
 	public static boolean shouldRender(String group) {
-		return group.contains("CHIMNEY_") || group.contains("CHIMINEY_") || group.contains("PRESSURE_VALVE_") || group.contains("EXHAUST_") || group.contains("CARGO_ITEMS");
+		return group.contains("CHIMNEY_") || group.contains("CHIMINEY_") || group.contains("PRESSURE_VALVE_") || group.contains("EXHAUST_") || group.contains("CARGO_ITEMS") || group.contains("FLOOR");
 	}
 
 	public String getOverlayName() {
@@ -153,6 +161,7 @@ public enum ModelComponentType {
 			case BELL_CONTROL_X:
 			case WHISTLE_CONTROL_X:
 			case HORN_CONTROL_X:
+			case TENDER_FEED_CONTROL_X:
 				//Remove _CONTROL
 				primary = primary.substring(0, primary.length() - 8);
 				//Fallthrough

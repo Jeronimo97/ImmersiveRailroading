@@ -30,7 +30,7 @@ public enum Stat {
     MAX_CHEST_PRESSURE,
     ;
 
-    private static final String[] formats = {"%.0f", "%.1f", "%.2f", "%.3f", "%.4f", "%.5f"};
+    protected static final String[] formats = {"%.0f", "%.1f", "%.2f", "%.3f", "%.4f", "%.5f"};
 
     public String getValue(EntityRollingStock stock) {
         return this.getValue(stock, getDefaultDecimal());

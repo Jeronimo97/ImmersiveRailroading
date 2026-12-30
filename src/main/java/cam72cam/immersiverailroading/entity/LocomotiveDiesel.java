@@ -15,6 +15,7 @@ import cam72cam.mod.entity.Player;
 import cam72cam.mod.entity.sync.TagSync;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagField;
 
 import java.util.*;
@@ -72,6 +73,9 @@ public class LocomotiveDiesel extends Locomotive {
 	}
 	
 	public void setTurnedOn(boolean value) {
+		if (getEmergency() && value) {
+			return;
+		}
 		turnedOn = value;
 		setControlPositions(ModelComponentType.ENGINE_START_X, turnedOn ? 1 : 0);
 	}
@@ -209,9 +213,9 @@ public class LocomotiveDiesel extends Locomotive {
 		}
 
 		OptionalDouble control = this.getDefinition().getModel().getControls().stream()
-				.filter(x -> x.part.type == ModelComponentType.HORN_CONTROL_X)
-				.mapToDouble(this::getControlPosition)
-				.max();
+		                             .filter(x -> x.part.type == ModelComponentType.HORN_CONTROL_X)
+		                             .mapToDouble(this::getControlPosition)
+		                             .max();
 		if (control.isPresent() && control.getAsDouble() > 0) {
 			this.setHorn(10, hornPlayer);
 		}
@@ -246,7 +250,7 @@ public class LocomotiveDiesel extends Locomotive {
 
 			while (internalBurn < 0 && this.getLiquidAmount() > 0) {
 				internalBurn += burnTime;
-				theTank.drain(new FluidStack(theTank.getContents().getFluid(), 1), false);
+				theTank.drain(new FluidStack(theTank.getContents().getFluid(), 1), TransferContext.EXECUTE);
 			}
 			
 			consumption *= 100;
@@ -296,13 +300,21 @@ public class LocomotiveDiesel extends Locomotive {
 	public void onDragRelease(Control<?> component) {
 		super.onDragRelease(component);
 		if (component.part.type == ModelComponentType.ENGINE_START_X) {
-			turnedOn = getDefinition().getModel().getControls().stream()
+			setTurnedOn(getDefinition().getModel().getControls().stream()
 					.filter(c -> c.part.type == ModelComponentType.ENGINE_START_X)
-					.allMatch(c -> getControlPosition(c) == 1);
+					.allMatch(c -> getControlPosition(c) == 1));
 		}
 		if (component.part.type == ModelComponentType.REVERSER_X) {
 			// Make sure reverser is sync'd
 			setControlPositions(ModelComponentType.REVERSER_X, getReverser()/-2 + 0.5f);
+		}
+	}
+	
+	@Override
+	public void setEmergency(boolean emergency) {
+		super.setEmergency(emergency);
+		if (emergency) {
+			setTurnedOn(false);
 		}
 	}
 }
