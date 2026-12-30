@@ -195,23 +195,6 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
         // Skew
         return TickPos.skew(current, next, tick);
     }
-    
-    @Override
-    public ClickResult onClick(Player player, Hand hand) {
-        if (player.getHeldItem(Hand.PRIMARY).is(IRItems.ITEM_SWITCH_KEY) && player.hasPermission(Permissions.COUPLING_HOOK)) {
-            if (getWorld().isServer) {
-                if (locked) {
-                    locked = false;
-                    player.sendMessage(ChatText.UNLOCKED_BRAKE.getMessage());
-                } else {
-                    locked = true;
-                    player.sendMessage(ChatText.LOCKED_BRAKE.getMessage());
-                } 
-            }
-            return ClickResult.ACCEPTED;
-        }
-        return super.onClick(player, hand);
-    }
 
     @Override
     public void onDrag(Control<?> control, double newValue) {

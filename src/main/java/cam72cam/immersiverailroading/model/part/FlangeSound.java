@@ -2,13 +2,11 @@ package cam72cam.immersiverailroading.model.part;
 
 import cam72cam.immersiverailroading.ConfigSound;
 import cam72cam.immersiverailroading.entity.EntityMoveableRollingStock;
-import cam72cam.immersiverailroading.render.ExpireableMap;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.sound.ISound;
 import cam72cam.mod.util.DegreeFuncs;
+import cam72cam.mod.util.collection.ExpireableMap;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 public class FlangeSound {

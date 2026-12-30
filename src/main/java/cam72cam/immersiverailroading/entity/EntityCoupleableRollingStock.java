@@ -173,17 +173,19 @@ public abstract class EntityCoupleableRollingStock extends EntityMoveableRolling
 		}
 
 		if (this.getTickCount() % 5 == 0) {
-			for (Control<?> control : getDefinition().getModel().getControls(ModelComponentType.COUPLER_ENGAGED_X)) {
-	            if (control.part.pos.contains(ModelPosition.FRONT)) {
-	                if (isCouplerEngaged(CouplerType.FRONT) ^ (getControlPosition(control) < 0.5)) {
-	                    setCouplerEngaged(CouplerType.FRONT, getControlPosition(control) < 0.5);
+			for (Control<?> control : getDefinition().getModel().getControls()) {
+			    if (control.part.type == ModelComponentType.COUPLER_ENGAGED_X) {
+		            if (control.part.pos.contains(ModelPosition.FRONT)) {
+                        if (isCouplerEngaged(CouplerType.FRONT) ^ (getControlPosition(control) < 0.5)) {
+    	                        setCouplerEngaged(CouplerType.FRONT, getControlPosition(control) < 0.5);
+    	                }
 	                }
-	            }
-	            if (control.part.pos.contains(ModelPosition.REAR)) {
-	                if (isCouplerEngaged(CouplerType.BACK) ^ (getControlPosition(control) < 0.5)) {
-	                    setCouplerEngaged(CouplerType.BACK, getControlPosition(control) < 0.5);
+	                if (control.part.pos.contains(ModelPosition.REAR)) {
+	                    if (isCouplerEngaged(CouplerType.BACK) ^ (getControlPosition(control) < 0.5)) {
+	                        setCouplerEngaged(CouplerType.BACK, getControlPosition(control) < 0.5);
+	                    }
 	                }
-	            }
+			    }
 	        }
 			
 			if (consist != null)  {

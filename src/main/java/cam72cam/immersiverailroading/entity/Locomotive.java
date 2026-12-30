@@ -23,7 +23,6 @@ import cam72cam.mod.math.Vec3i;
 import cam72cam.mod.serialization.StrictTagMapper;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.world.World;
-
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.UUID;
@@ -463,10 +462,6 @@ public abstract class Locomotive extends FreightTank {
                     sandTime--;
                 }
             }
-            if (stack.getCount() > 0 || !Config.isFuelRequired(gauge)) {
-                sandTime--;
-                isSanding = true;
-            }
 		}
 		
 		cachedWheelSlipDelta = simulateWheelSlip();
@@ -492,6 +487,12 @@ public abstract class Locomotive extends FreightTank {
         return sanding.stream().anyMatch(c -> getControlPosition(c) > 0.5);
     }
     
+    public boolean isSandingWidgetActive() {
+        return getDefinition().getModel().getControls().stream()
+                .filter(x -> x.part.type == ModelComponentType.SANDING_CONTROL_X)
+                .anyMatch(c -> getControlPosition(c) > 0.5f);
+    }
+    
     public void setSanding(boolean sanding) {
         sandingKey = sanding;
     }
@@ -514,6 +515,10 @@ public abstract class Locomotive extends FreightTank {
         return getDefinition().getStartingTractionNewtons(gauge);
     }
 	
+    public float adhesionCoefficient() {
+        float adhMult = 1;
+        World world = getWorld();
+        Vec3i blockPos = getBlockPosition();
         if (world.isPrecipitating() && world.canSeeSky(blockPos)) {
             if (world.isRaining(blockPos))
                 adhMult *= 0.7f;
