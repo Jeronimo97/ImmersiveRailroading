@@ -26,6 +26,8 @@ import cam72cam.mod.render.opengl.RenderState;
 import util.Matrix4;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -54,6 +56,8 @@ public class StockModel<ENTITY extends EntityMoveableRollingStock, DEFINITION ex
     protected final List<Seat<ENTITY>> seats;
 
     protected List<LightFlare<ENTITY>> headlights;
+    
+    private EnumMap<ModelComponentType, List<Control<ENTITY>>> modelControls = new EnumMap<>(ModelComponentType.class);
 
     private final TrackFollowers frontTrackers;
     private final TrackFollowers rearTrackers;
@@ -166,6 +170,15 @@ public class StockModel<ENTITY extends EntityMoveableRollingStock, DEFINITION ex
 
         if (def.customSounds != null) {
             this.customSounds = def.customSounds;
+        }
+        
+        buildControlMap();
+    }
+    
+    private void buildControlMap() {        
+        for (Control<ENTITY> control : controls) {
+            ModelComponentType type = control.part.type;
+            modelControls.computeIfAbsent(type, t -> new ArrayList<>()).add(control);
         }
     }
 
@@ -389,11 +402,11 @@ public class StockModel<ENTITY extends EntityMoveableRollingStock, DEFINITION ex
         gauges.forEach(c -> c.postRender(stock, state, partialTicks));
         headlights.forEach(x -> x.postRender(stock, state));
     }
-
-    public List<Control<ENTITY>> getControls() {
-        return controls;
+    
+    public List<Control<ENTITY>> getControls(ModelComponentType type) {
+        return modelControls.getOrDefault(type, Collections.emptyList());
     }
-
+    
     public List<Door<ENTITY>> getDoors() {
         return doors;
     }

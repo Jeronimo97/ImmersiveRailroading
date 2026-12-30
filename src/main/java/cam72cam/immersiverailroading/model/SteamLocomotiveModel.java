@@ -22,8 +22,6 @@ public class SteamLocomotiveModel extends LocomotiveModel<LocomotiveSteam, Locom
     private ModelComponent firebox;
 
     private final PartSound idleSounds;
-    
-    private VanillaParticle fireParticle;
 
     public SteamLocomotiveModel(LocomotiveSteamDefinition def) throws Exception {
         super(def);
@@ -67,8 +65,6 @@ public class SteamLocomotiveModel extends LocomotiveModel<LocomotiveSteam, Locom
 
         chimney = SteamChimney.get(provider);
         pressureValve = PressureValve.get(provider, def.pressure);
-        
-        fireParticle = VanillaParticle.get(provider, ModelComponentType.FIRE_PARTICLE_X);
 
         super.parseComponents(provider, def);
     }
@@ -100,10 +96,6 @@ public class SteamLocomotiveModel extends LocomotiveModel<LocomotiveSteam, Locom
         pressureValve.effects(stock, stock.isOverpressure());
         idleSounds.effects(stock, stock.getBoilerTemperature() > stock.ambientTemperature() + 5 ? 0.1f : 0);
         whistle.effects(stock, stock.getBoilerPressureBar() > 0 || !Config.isFuelRequired(stock.gauge) ? stock.getHornTime() : 0, stock.getHornPull());
-        
-        if(stock.getBoilerTemperature() > stock.ambientTemperature()) {
-            fireParticle.tick(stock, VanillaParticles.FLAME, 5);
-        }
     }
 
     @Override

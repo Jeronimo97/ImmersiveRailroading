@@ -109,6 +109,7 @@ public class SimulationState {
 
         public Double desiredBrakePressure;
         public double independentBrakePosition;
+        public boolean isSanding;
 
         public boolean hasPressureBrake;
 
@@ -146,10 +147,12 @@ public class SimulationState {
                 tractiveEffortNewtons = locomotive::getTractiveEffortNewtons;
                 tractiveEffortFactors = locomotive.getThrottle() + (locomotive.getReverser() * 10);
                 desiredBrakePressure = (double)locomotive.getTrainBrake();
+                isSanding = locomotive.isSanding;
             } else {
                 tractiveEffortNewtons = speed -> 0d;
                 tractiveEffortFactors = 0;
                 desiredBrakePressure = null;
+                isSanding = false;
             }
 
 
@@ -288,7 +291,7 @@ public class SimulationState {
     }
 
     public void calculateBlockCollisions(Set<Vec3i> blocksAlreadyBroken) {
-        this.collidingBlocks = config.world.blocksInBounds(this.bounds);
+        this.collidingBlocks = config.world.blocksInBounds(this.bounds.expand(new Vec3d(0, -0.5, 0)));
         this.trackToUpdate = new ArrayList<>();
         this.interferingBlocks = new ArrayList<>();
         this.interferingResistance = 0;

@@ -30,6 +30,8 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
     private double factorOfAdhesion;
     private boolean speedLimiter;
     protected double powerMultiplier;
+    private int reverserNotches;
+    private int throttleNotches;
 
     LocomotiveDefinition(Class<? extends EntityRollingStock> type, String defID, DataBlock data) throws Exception {
         super(type, defID, data);
@@ -81,13 +83,15 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
             traction_N *= cubic_inv_scale;
 
             factorOfAdhesion = properties.getValue("factor_of_adhesion").asDouble(4);
-            maxSpeed = Speed.fromMetric(properties.getValue("max_speed_kmh").asDouble() * internal_inv_scale);
+            maxSpeed = Speed.fromMetric(Math.ceil(properties.getValue("max_speed_kmh").asDouble() * internal_inv_scale));
             muliUnitCapable = properties.getValue("multi_unit_capable").asBoolean();
         }
         isLinkedBrakeThrottle = properties.getValue("isLinkedBrakeThrottle").asBoolean();
         toggleBell = properties.getValue("toggle_bell").asBoolean();
         isCog = properties.getValue("cog").asBoolean();
         speedLimiter = properties.getValue("speed_limiter").asBoolean(true);
+        reverserNotches = properties.getValue("reverser_notches").asInteger(25);
+        throttleNotches = properties.getValue("throttle_notches").asInteger(25);
     }
 
     protected boolean readCabCarFlag(DataBlock data) {
@@ -163,7 +167,15 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
     public boolean isSpeedLimiter() {
         return this.speedLimiter;
     }
+    
+    public int getReverserNotches() {
+        return reverserNotches;
+    }
 
+    public int getThrottleNotches() {
+        return throttleNotches;
+    }
+    
     public double getPowerMultiplier() {
         return powerMultiplier;
     }

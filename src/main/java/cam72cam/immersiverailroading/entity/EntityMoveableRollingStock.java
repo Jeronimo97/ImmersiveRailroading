@@ -198,20 +198,20 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
 
     @Override
     public void onDrag(Control<?> control, double newValue) {
-        super.onDrag(control, newValue);
         switch (control.part.type) {
-            case INDEPENDENT_BRAKE_X:
+            case INDEPENDENT_BRAKE_X -> {
                 if (getDefinition().isLinearBrakeControl()) {
                     setIndependentBrake(getControlPosition(control));
                 }
-                break;
+            }
         }
+        super.onDrag(control, newValue);
     }
 
     @Override
     public void onDragRelease(Control<?> control) {
         super.onDragRelease(control);
-        if (!getDefinition().isLinearBrakeControl() && control.part.type == ModelComponentType.INDEPENDENT_BRAKE_X) {
+        if (!getDefinition().isLinearBrakeControl() && control.part.type.equals(ModelComponentType.INDEPENDENT_BRAKE_X)) {
             setControlPosition(control, 0.5f);
         }
     }
@@ -225,6 +225,19 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
                 return super.defaultControlPosition(control);
         }
     }
+    
+    @Override
+    public boolean playerCanDrag(Player player, Control<?> control) {
+        if (!super.playerCanDrag(player, control)) {
+            return false;
+        }
+        switch (control.part.type) {
+            case INDEPENDENT_BRAKE_X:
+                return player.hasPermission(Permissions.BRAKE_CONTROL);
+            default:
+                return true;
+        }
+    }
 
     @Override
     public void onTick() {
@@ -232,8 +245,8 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
 
         if (getWorld().isServer) {
             if (getDefinition().hasIndependentBrake()) {
-                for (Control<?> control : getDefinition().getModel().getControls()) {
-                    if (!getDefinition().isLinearBrakeControl() && control.part.type == ModelComponentType.INDEPENDENT_BRAKE_X) {
+                for (Control<?> control : getDefinition().getModel().getControls(ModelComponentType.INDEPENDENT_BRAKE_X)) {
+                    if (!getDefinition().isLinearBrakeControl()) {
                         setIndependentBrake(MathUtil.clamp(getIndependentBrake() + (getControlPosition(control) - 0.5f) / 8, 0, 1));
                     }
                 }

@@ -77,7 +77,6 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 	private boolean willBeReplaced = false;
 	@TagField("replaced")
 	private TagCompound replaced;
-	private boolean skipNextRefresh = false;
 	public ItemStack railBedCache = null;
 	private final FluidTank bufferTank = new FluidTank(null, 1000);
 	private final IInventory emptyInventory = new ItemStackHandler(0);
@@ -97,6 +96,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 	@TagField("stockTag")
 	private String stockTag;
 	private EntityMoveableRollingStock overhead;
+	private int overheadTick = 0;
 	@TagField("pushPull")
 	private boolean pushPull = true;
 	@TagField("powered")
@@ -407,11 +407,6 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 	    
 	    if (parentTileCache != null && currentParent.equals(parentTileCacheKey) && getWorld().isBlock(currentParent, IRBlocks.BLOCK_RAIL)) {
 	        return parentTileCache;
-	    }
-	    
-	    // TODO Jeronimo check functionality
-	    if (!forceLoad && !getWorld().isBlockLoaded(currentParent)) {
-	        return null;
 	    }
 	    
 	    TileRail te = getWorld().getBlockEntity(currentParent, TileRail.class);
@@ -726,11 +721,8 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 			return;
 		}
 
-		if (overhead != null && ticksExisted % 5 == 0) {
-			SimulationState state = overhead.getCurrentState();
-			if (state == null || !state.trackToUpdate.contains(getPos())) {
-				overhead = null;
-			}
+		if (overhead != null && ticksExisted - overheadTick > 10) {
+		    overhead = null;
 		}
 
 		/*
@@ -1285,5 +1277,6 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 
     public void stockOverhead(EntityMoveableRollingStock stock) {
 		this.overhead = stock;
+		this.overheadTick = this.ticksExisted;
     }
 }

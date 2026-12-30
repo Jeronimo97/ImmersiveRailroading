@@ -231,12 +231,8 @@ public abstract class Locomotive extends FreightTank {
                 sandingKey = !sandingKey;
                 sandingKeyTimeout = 5;
 
-                List<Control<?>> sanding = getDefinition().getModel().getControls().stream()
-                        .filter(x -> x.part.type == ModelComponentType.SANDING_CONTROL_X)
-                        .collect(Collectors.toList());
-                for (Control<?> sand : sanding) {
-                    setControlPosition(sand, sandingKey ? 1 : 0);
-                }
+                getDefinition().getModel().getControls(ModelComponentType.SANDING_CONTROL_X).stream().
+                        forEach(c -> setControlPosition(c, sandingKey ? 1 : 0));
             }
             break;
 		default:
@@ -250,7 +246,7 @@ public abstract class Locomotive extends FreightTank {
 
 
 	protected float getReverserDelta() {
-		return 0.04f;
+		return 1f / getDefinition().getReverserNotches();
 	}
 
 	public void onDrag(Control<?> component, double newValue) {
@@ -380,11 +376,11 @@ public abstract class Locomotive extends FreightTank {
 		
 		if (getWorld().isServer) {
 			sync.setInterval(5);
-			for (Control<?> control : getDefinition().getModel().getControls()) {
-				// Logic duplicated in Readouts#setValue
-				if (!getDefinition().isLinearBrakeControl() && control.part.type == ModelComponentType.TRAIN_BRAKE_X) {
-					setTrainBrake(MathUtil.clamp(getTrainBrake() + (getControlPosition(control) - 0.5f) / 8, 0, 1));
-				}
+
+			if (!getDefinition().isLinearBrakeControl()) {
+			    for (Control<?> control : getDefinition().getModel().getControls(ModelComponentType.TRAIN_BRAKE_X)) {
+			        setTrainBrake(MathUtil.clamp(getTrainBrake() + (getControlPosition(control) - 0.5f) / 8, 0, 1));
+			    }
 			}
 
 			if (deadManChangeTimeout > 0) {
@@ -416,10 +412,8 @@ public abstract class Locomotive extends FreightTank {
 			if (hornTime == 0) {
 				hornPull = 0;
 			}
-			OptionalDouble control = this.getDefinition().getModel().getControls().stream()
-			                             .filter(x -> x.part.type == ModelComponentType.BELL_CONTROL_X)
-			                             .mapToDouble(this::getControlPosition)
-			                             .max();
+			OptionalDouble control = this.getDefinition().getModel().getControls(ModelComponentType.BELL_CONTROL_X).stream()
+			                             .mapToDouble(this::getControlPosition).max();
 			if (control.isPresent() && control.getAsDouble() > 0) {
 				bellTime = 10;
 				bellControl = true;
@@ -430,9 +424,7 @@ public abstract class Locomotive extends FreightTank {
 					bellControl = false;
 				}
 			}
-		}
 
-		if (getWorld().isServer) {
 			setControlPosition("REVERSERFORWARD", getReverser() > 0 ? 1 : 0);
 			setControlPosition("REVERSERNEUTRAL", getReverser() == 0 ? 1 : 0);
 			setControlPosition("REVERSERBACKWARD", getReverser() < 0 ? 1 : 0);
@@ -481,15 +473,13 @@ public abstract class Locomotive extends FreightTank {
     }
     
     public boolean isSanding() {
-        List<Control<?>> sanding = getDefinition().getModel().getControls().stream()
-                .filter(x -> x.part.type == ModelComponentType.SANDING_CONTROL_X)
+        List<Control<?>> sanding = getDefinition().getModel().getControls(ModelComponentType.SANDING_CONTROL_X).stream()
                 .collect(Collectors.toList());
         return sanding.stream().anyMatch(c -> getControlPosition(c) > 0.5);
     }
     
     public boolean isSandingWidgetActive() {
-        return getDefinition().getModel().getControls().stream()
-                .filter(x -> x.part.type == ModelComponentType.SANDING_CONTROL_X)
+        return getDefinition().getModel().getControls(ModelComponentType.SANDING_CONTROL_X).stream()
                 .anyMatch(c -> getControlPosition(c) > 0.5f);
     }
     
@@ -614,7 +604,7 @@ public abstract class Locomotive extends FreightTank {
 	}
 	
 	public float getThrottleDelta() {
-        return 0.04f;
+        return 1f / getDefinition().getThrottleNotches();
     }
 
 	public float getReverser() {
@@ -671,11 +661,8 @@ public abstract class Locomotive extends FreightTank {
 		if (getHornPlayer() != null) {
 			return (getHornPlayer().getRotationPitch() + 90) / 180;
 		}
-		double control = this.getDefinition().getModel().getControls().stream()
-		                     .filter(x -> x.part.type == ModelComponentType.WHISTLE_CONTROL_X)
-		                     .mapToDouble(this::getControlPosition)
-		                     .max().orElse(0);
-
+		double control = this.getDefinition().getModel().getControls(ModelComponentType.WHISTLE_CONTROL_X).stream()
+		                     .mapToDouble(this::getControlPosition).max().orElse(0);
 		return Math.max((float)control, hornPull);
 	}
 
@@ -747,7 +734,8 @@ public abstract class Locomotive extends FreightTank {
     }
     
 	public RemoteControlData getRemoteControlData() {
-		RemoteControlData data = new RemoteControlData();	    
+		RemoteControlData data = new RemoteControlData();
+		
 	    data.throttle = getThrottle();
 	    data.brakePressure = getBrakePressure();
 	    data.indBrake = getIndependentBrake();
@@ -755,6 +743,7 @@ public abstract class Locomotive extends FreightTank {
 	    data.speed = getCurrentSpeed();
 	    data.emergency = getEmergency();
 	    data.horn = hornPull;
+	    data.sanding = sandingKey;
 
 	    return data;
 	}

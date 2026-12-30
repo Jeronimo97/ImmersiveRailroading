@@ -219,9 +219,7 @@ public class LocomotiveSteam extends Locomotive {
 		super.setup(def, gauge, texture);
 		if (def instanceof LocomotiveSteamDefinition steamDef && steamDef.defaultTenderFeed) {
 			//Apply default tender feed setting
-			steamDef.getModel().getControls()
-			        .stream()
-			        .filter(x -> x.part.type == ModelComponentType.TENDER_FEED_CONTROL_X)
+			steamDef.getModel().getControls(ModelComponentType.TENDER_FEED_CONTROL_X).stream()
 			        .forEach(c -> setControlPosition(c, 1));
 		}
 	}
@@ -240,10 +238,8 @@ public class LocomotiveSteam extends Locomotive {
 		}
 
 
-		OptionalDouble control = this.getDefinition().getModel().getControls().stream()
-		                             .filter(x -> x.part.type == ModelComponentType.WHISTLE_CONTROL_X)
-		                             .mapToDouble(this::getControlPosition)
-		                             .max();
+		OptionalDouble control = this.getDefinition().getModel().getControls(ModelComponentType.WHISTLE_CONTROL_X).stream()
+		                             .mapToDouble(this::getControlPosition).max();
 		if (control.isPresent() && control.getAsDouble() > 0) {
 			this.setHorn(10, hornPlayer);
 		}
@@ -504,33 +500,20 @@ public class LocomotiveSteam extends Locomotive {
 	}
 
 	public boolean cylinderDrainsEnabled() {
-		// This could be optimized to once-per-tick, but I'm not sure that is necessary
-		List<Control<?>> drains = getDefinition().getModel().getControls().stream().filter(x -> x.part.type == ModelComponentType.CYLINDER_DRAIN_CONTROL_X).collect(Collectors.toList());
-		if (drains.isEmpty()) {
-			double csm = Math.abs(super.getCurrentSpeed().metric()) / gauge.scale();
-			return csm < 20;
-		}
-
-		return drains.stream().anyMatch(c -> getControlPosition(c) > 0.9f);
+        List<?> drains = getDefinition().getModel().getControls(ModelComponentType.CYLINDER_DRAIN_CONTROL_X);
+        return drains.isEmpty() ? Math.abs(super.getCurrentSpeed().metric()) / gauge.scale() < 20 :
+            drains.stream().anyMatch(c -> getControlPosition((Control<?>) c) > 0.9);
 	}
 
 	public void setCylinderDrains(boolean enabled) {
-		// This could be optimized to once-per-tick, but I'm not sure that is necessary
-		List<Control<?>> drains = getDefinition().getModel().getControls().stream().filter(x -> x.part.type == ModelComponentType.CYLINDER_DRAIN_CONTROL_X).collect(Collectors.toList());
-
-		for (Control<?> drain : drains) {
-			setControlPosition(drain, enabled ? 1 : 0);
-		}
+	    getDefinition().getModel().getControls(ModelComponentType.CYLINDER_DRAIN_CONTROL_X).stream().forEach(c -> setControlPosition(c, enabled ? 1 : 0));
 	}
 
 	public boolean isAutoFeedEnabled() {
 		// This could be optimized to once-per-tick, but I'm not sure that is necessary
-		List<Control<?>> autoRefuel = getDefinition().getModel().getControls()
-		                                             .stream()
-		                                             .filter(x -> x.part.type == ModelComponentType.TENDER_FEED_CONTROL_X)
-		                                             .collect(Collectors.toList());
+		List<?> autoRefuel = getDefinition().getModel().getControls(ModelComponentType.TENDER_FEED_CONTROL_X);
 		if (!autoRefuel.isEmpty()) {
-			return autoRefuel.stream().anyMatch(c -> getControlPosition(c) == 1);
+		    return autoRefuel.stream().anyMatch(c -> getControlPosition((Control<?>) c) == 1);
 		} else {
 			return getDefinition().defaultTenderFeed;
 		}
@@ -538,13 +521,10 @@ public class LocomotiveSteam extends Locomotive {
 
 	public void setAutoFeed(boolean enabled) {
 		// This could be optimized to once-per-tick, but I'm not sure that is necessary
-		List<Control<?>> autoRefuel = getDefinition().getModel().getControls()
-		                                             .stream()
-		                                             .filter(x -> x.part.type == ModelComponentType.TENDER_FEED_CONTROL_X)
-		                                             .collect(Collectors.toList());
+	      List<?> autoRefuel = getDefinition().getModel().getControls(ModelComponentType.TENDER_FEED_CONTROL_X);
 
-		for (Control<?> ctrl : autoRefuel) {
-			setControlPosition(ctrl, enabled ? 1 : 0);
+		for (Object ctrl : autoRefuel) {
+			setControlPosition((Control<?>) ctrl, enabled ? 1 : 0);
 		}
 	}
 }

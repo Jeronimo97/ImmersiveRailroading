@@ -81,7 +81,6 @@ public enum ModelComponentType {
 	DIESEL_EXHAUST_X("EXHAUST_#ID#", false),
 	CYLINDER_DRAIN_SIDE("(CYLINDER|DRAIN)_(COCK|EXHAUST)_#SIDE#", false),
 	SAND_PARTICLE_X("SAND_PARTICLE_#ID#", false),
-	FIRE_PARTICLE_X("FIRE_PARTICLE_#ID#", false),
 	STEAM_PARTICLE_X("STEAM_PARTICLE_#ID#",false),
 
 	// Cargo
@@ -171,6 +170,7 @@ public enum ModelComponentType {
 			case REVERSER_X:
 			case THROTTLE_BRAKE_X:
 			case ENGINE_START_X:
+			case SANDING_CONTROL_X:
 				return TextUtil.translate("part.immersiverailroading:controls." + primary.toLowerCase(Locale.ROOT));
             default:
 				//Unexpected behaviour

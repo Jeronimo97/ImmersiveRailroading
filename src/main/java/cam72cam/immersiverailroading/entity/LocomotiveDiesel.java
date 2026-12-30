@@ -77,7 +77,8 @@ public class LocomotiveDiesel extends Locomotive {
 			return;
 		}
 		turnedOn = value;
-		setControlPositions(ModelComponentType.ENGINE_START_X, turnedOn ? 1 : 0);
+		getDefinition().getModel().getControls(ModelComponentType.ENGINE_START_X).stream()
+		    .forEach(c -> setControlPosition(c, turnedOn ? 1 : 0));
 	}
 	
 	public boolean isTurnedOn() {
@@ -212,10 +213,8 @@ public class LocomotiveDiesel extends Locomotive {
 			return;
 		}
 
-		OptionalDouble control = this.getDefinition().getModel().getControls().stream()
-		                             .filter(x -> x.part.type == ModelComponentType.HORN_CONTROL_X)
-		                             .mapToDouble(this::getControlPosition)
-		                             .max();
+		OptionalDouble control = this.getDefinition().getModel().getControls(ModelComponentType.HORN_CONTROL_X).stream()
+		                             .mapToDouble(this::getControlPosition).max();
 		if (control.isPresent() && control.getAsDouble() > 0) {
 			this.setHorn(10, hornPlayer);
 		}
@@ -300,8 +299,7 @@ public class LocomotiveDiesel extends Locomotive {
 	public void onDragRelease(Control<?> component) {
 		super.onDragRelease(component);
 		if (component.part.type == ModelComponentType.ENGINE_START_X) {
-			setTurnedOn(getDefinition().getModel().getControls().stream()
-					.filter(c -> c.part.type == ModelComponentType.ENGINE_START_X)
+			setTurnedOn(getDefinition().getModel().getControls(ModelComponentType.ENGINE_START_X).stream()
 					.allMatch(c -> getControlPosition(c) == 1));
 		}
 		if (component.part.type == ModelComponentType.REVERSER_X) {
