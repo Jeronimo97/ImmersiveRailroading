@@ -17,9 +17,9 @@ import cam72cam.immersiverailroading.model.components.ModelComponent;
 import cam72cam.mod.entity.EntityRegistry;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
 import cam72cam.mod.math.Vec3d;
-import cam72cam.mod.model.common.mesh.Face;
-import cam72cam.mod.model.common.mesh.Model;
-import cam72cam.mod.model.common.util.FaceAccessor;
+import cam72cam.mod.model.mesh.Face;
+import cam72cam.mod.model.mesh.Model;
+import cam72cam.mod.model.util.FaceAccessor;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.serialization.*;
 import cam72cam.mod.serialization.ResourceCache.GenericByteBuffer;
@@ -29,6 +29,8 @@ import cam72cam.mod.serialization.TagMapped;
 import cam72cam.mod.sound.ISound;
 import cam72cam.mod.text.TextUtil;
 import cam72cam.mod.world.World;
+import de.poizzy.luaj.Prototype;
+import de.poizzy.luaj.compiler.LuaC;
 
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -105,6 +107,10 @@ public abstract class EntityRollingStockDefinition {
     private float brakeCoefficient;
     public double rollingResistanceCoefficient;
     public double directFrictionCoefficient;
+
+    public Identifier script;
+    public List<String> addScripts;
+    public List<ScriptDefinition> scripts;
 
     public List<AnimationDefinition> animations;
     public Map<String, Float> cgDefaults;
@@ -313,6 +319,29 @@ public abstract class EntityRollingStockDefinition {
         }
     }
 
+    public class ScriptDefinition {
+        public final String name;
+        public final Prototype compiledScript;
+        public final ScriptType type;
+
+
+        public ScriptDefinition(Identifier location, ScriptType type) {
+            this.type = type;
+            this.name = new File(location.getPath()).getName();
+
+            try (InputStream input = location.getResourceStream()) {
+                this.compiledScript = LuaC.instance.compile(input, name);
+            } catch (Exception e) {
+                throw new RuntimeException(String.format("An error occurred while compiling script %s of stock %s", name, defID), e);
+            }
+        }
+    }
+
+    public enum ScriptType {
+        MAIN,
+        MODULE
+    }
+
     public EntityRollingStockDefinition(Class<? extends EntityRollingStock> type, String defID, DataBlock data) throws Exception {
         this.type = type;
         this.defID = defID;
@@ -440,6 +469,24 @@ public abstract class EntityRollingStockDefinition {
         DataBlock tex_variants = data.getBlock("tex_variants");
         if (tex_variants != null) {
             tex_variants.getValueMap().forEach((key, value) -> textureNames.put(value.asString(), key));
+        }
+
+        Identifier mainScript = data.getValue("script").asIdentifier();
+        if (mainScript != null && mainScript.canLoad()) {
+            scripts = new ArrayList<>();
+            scripts.add(new ScriptDefinition(mainScript, ScriptType.MAIN));
+        }
+
+
+        if (scripts != null) {
+            List<DataBlock.Value> modules = data.getValues("add_scripts");
+            if (modules != null) {
+                modules.forEach(l -> {
+                    String relative = l.asString();
+                    Identifier location = mainScript.getRelative(relative);
+                    scripts.add(new ScriptDefinition(location, ScriptType.MODULE));
+                });
+            }
         }
 
         try {
@@ -705,7 +752,7 @@ public abstract class EntityRollingStockDefinition {
                                         .filter(d -> d.type == Door.Types.CONNECTING || d.type == Door.Types.INTERNAL)
                                         .filter(d -> !d.isOpen(stock)).collect(Collectors.toUnmodifiableList());
 
-        boolean intersects = false;
+        Optional<Vec3d> intersects = Optional.empty();
         Door<?> intersectingDoor = null;
 
         for (Door<?> door : doors) {
@@ -714,13 +761,13 @@ public abstract class EntityRollingStockDefinition {
                     door.part.max.scale(gauge.scale())
             );
             intersects = box.intersectsSegment(start.add(0, 1, 0), end.add(0, 1, 0));
-            if (intersects) {
+            if (intersects.isPresent()) {
                 intersectingDoor = door;
                 break;
             }
         }
 
-        if (intersects) {
+        if (intersects.isPresent()) {
             Vec3d p1 = intersectingDoor.part.min.scale(gauge.scale());
             Vec3d p2 = intersectingDoor.part.max.scale(gauge.scale());
 
