@@ -79,6 +79,10 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
     @TagSync
     @TagField("luaBrakingWeight")
     private double luaBrakingWeight = -1;
+    
+    @TagSync(floatPrecision = 5)
+    @TagField("luaBrakeCylRate")
+    private float luaBrakeCylRate = -1;
 
     public long lastCollision = 0;
 
@@ -646,6 +650,14 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
     public void setBrakingWeight(double weight) {
         luaBrakingWeight = weight;
     }
+    
+    public float getBrakeCylRate() {
+        return luaBrakeCylRate == -1 ? getDefinition().getBrakeCylRate() : luaBrakeCylRate;
+    }
+    
+    public void setBrakeCylRate(float rate) {
+        luaBrakeCylRate = rate;
+    }
 
     public boolean isSliding() {
         return sliding;
@@ -675,13 +687,15 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
 
     public float adhesionCoefficient() {
         float adhMult = 1;
-        World world = getWorld();
-        Vec3i blockPos = getBlockPosition();
-        if (world.isPrecipitating() && world.canSeeSky(blockPos)) {
-            if (world.isRaining(blockPos))
-                adhMult *= 0.7f;
-            else if (world.isSnowing(blockPos))
-                adhMult *= 0.35f;
+        if (Config.ConfigBalance.weatherEffect) {
+            World world = getWorld();
+            Vec3i blockPos = getBlockPosition();
+            if (world.isPrecipitating() && world.canSeeSky(blockPos)) {
+                if (world.isRaining(blockPos))
+                    adhMult *= 0.7f;
+                else if (world.isSnowing(blockPos))
+                    adhMult *= 0.35f;
+            }
         }
         return adhMult;
     }

@@ -5,6 +5,7 @@ import cam72cam.immersiverailroading.Config.ConfigBalance;
 import cam72cam.immersiverailroading.inventory.SlotFilter;
 import cam72cam.immersiverailroading.library.Gauge;
 import cam72cam.immersiverailroading.library.GuiTypes;
+import cam72cam.immersiverailroading.library.ItemComponentType;
 import cam72cam.immersiverailroading.library.ModelComponentType;
 import cam72cam.immersiverailroading.library.Permissions;
 import cam72cam.immersiverailroading.library.unit.PressureDisplayType;
@@ -21,7 +22,7 @@ import cam72cam.mod.entity.sync.TagSync;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
-import cam72cam.mod.math.Vec3d;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.serialization.TagMapper;
@@ -187,7 +188,7 @@ public class LocomotiveSteam extends Locomotive {
     
     private void chestPressureCalc() {
         float pressure = getChestPressureBar();
-        float throttle = getThrottle();
+        float throttle = getThrottle() * getDefinition().getThrottleMultiplier();
         if (throttle == 0 && pressure == 0)
             return;
         double speedPercent = speedPercent(super.getCurrentSpeed());
@@ -258,7 +259,7 @@ public class LocomotiveSteam extends Locomotive {
             // Only drain 10mb at a time from the tender
 			int desiredDrain = 10;
 			if (getTankCapacity().MilliBuckets() - getServerLiquidAmount() >= 10) {
-				theTank.drain(tender.theTank, desiredDrain, false);
+				theTank.drain(tender.theTank, desiredDrain, TransferContext.EXECUTE);
 			}
 
 			if (this.getTickCount() % 20 == 0 && this.isAutoFeedEnabled()) {
@@ -268,8 +269,8 @@ public class LocomotiveSteam extends Locomotive {
 						for (int tenderSlot = 0; tenderSlot < tender.cargoItems.getSlotCount(); tenderSlot ++) {
 							if (this.cargoItems.get(slot).is(tender.cargoItems.get(tenderSlot))) {
 								if (this.cargoItems.get(slot).getLimit() > this.cargoItems.get(slot).getCount()) {
-									ItemStack extracted = tender.cargoItems.extract(tenderSlot, 1, false);
-									this.cargoItems.insert(slot, extracted, false);
+									ItemStack extracted = tender.cargoItems.extract(tenderSlot, 1, TransferContext.EXECUTE);
+									this.cargoItems.insert(slot, extracted, TransferContext.EXECUTE);
 								}
 							}
 						}
@@ -379,13 +380,13 @@ public class LocomotiveSteam extends Locomotive {
 		}
 		
 		if (waterUsed != 0) {
-            waterUsed *= Config.ConfigBalance.locoWaterUsage;
-            waterUsed += drainRemainder;
-            if (waterUsed > 0 && theTank.getContents() != null) {
-                theTank.drain(new FluidStack(theTank.getContents().getFluid(), (int) Math.floor(waterUsed)), false);
-                drainRemainder = waterUsed % 1;
-            }
-        }
+			waterUsed *= Config.ConfigBalance.locoWaterUsage;
+			waterUsed += drainRemainder;
+			if (waterUsed > 0 && theTank.getContents() != null) {
+				theTank.drain(new FluidStack(theTank.getContents().getFluid(), (int) Math.floor(waterUsed)), TransferContext.EXECUTE);
+				drainRemainder = waterUsed % 1;
+			}
+		}
 		
 		setBoilerPressureBar(boilerPressurePSI * PressureDisplayType.psiToBar);
 		setBoilerTemperature(Math.max(boilerTemperature, ambientTemperature()));
@@ -396,11 +397,15 @@ public class LocomotiveSteam extends Locomotive {
 			// Half max pressure and high boiler temperature
 			//EXPLODE
 
-			Vec3d pos = this.getPosition();
-			if (Config.ConfigDamage.explosionsEnabled) {
-				this.createExplosion(pos, boilerPressurePSI / 5, Config.ConfigDamage.explosionEnvDamageEnabled);
+			
+			if (Config.ConfigDamage.explosionsEnabled) { 
+				this.createExplosion(this.getPosition(), boilerPressurePSI / 5, Config.ConfigDamage.explosionEnvDamageEnabled);
 			}
-			getWorld().removeEntity(this);
+			if (Config.ConfigDamage.advancedStockDamage) {
+			    removeComponents(ItemComponentType.BOILER_SEGMENT, ItemComponentType.PIPING, ItemComponentType.STEAM_CHEST, ItemComponentType.STEAM_CHEST_POS, ItemComponentType.SMOKEBOX);
+			} else {
+			    getWorld().removeEntity(this);
+			}
 		}
         
         if (boilerPressurePSI > 0 || !Config.isFuelRequired(gauge)) {

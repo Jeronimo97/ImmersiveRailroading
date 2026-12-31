@@ -3,6 +3,7 @@ package cam72cam.immersiverailroading.model.part;
 import cam72cam.immersiverailroading.ConfigGraphics;
 import cam72cam.immersiverailroading.entity.EntityMoveableRollingStock;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
+import cam72cam.immersiverailroading.entity.Locomotive;
 import cam72cam.immersiverailroading.library.GuiText;
 import cam72cam.immersiverailroading.library.ModelComponentType;
 import cam72cam.immersiverailroading.library.ModelComponentType.ModelPosition;
@@ -16,7 +17,7 @@ import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
 import cam72cam.mod.math.Vec3d;
-import cam72cam.mod.model.common.mesh.ModelGroup;
+import cam72cam.mod.model.mesh.ModelGroup;
 import cam72cam.mod.render.GlobalRender;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.text.TextColor;
@@ -290,6 +291,9 @@ public class Control<T extends EntityMoveableRollingStock> extends Interactable<
         float percent = getValue(stock) - offset;
         switch (part.type) {
             case TRAIN_BRAKE_X:
+                if (stock instanceof Locomotive locomotive && !locomotive.getDefinition().isLinearTrainBrakeControl()) {
+                    break;
+                }
             case INDEPENDENT_BRAKE_X:
                 if (!stock.getDefinition().isLinearBrakeControl()) {
                      break;
@@ -302,6 +306,7 @@ public class Control<T extends EntityMoveableRollingStock> extends Interactable<
             case BELL_CONTROL_X:
             case WHISTLE_CONTROL_X:
             case HORN_CONTROL_X:
+            case HORN_LOW_CONTROL_X:
             case ENGINE_START_X:
             case CYLINDER_DRAIN_CONTROL_X:
             case SANDING_CONTROL_X:

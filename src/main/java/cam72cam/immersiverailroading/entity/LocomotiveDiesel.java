@@ -16,6 +16,7 @@ import cam72cam.mod.entity.Player;
 import cam72cam.mod.entity.sync.TagSync;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagField;
 import java.util.*;
 
@@ -124,6 +125,9 @@ public class LocomotiveDiesel extends Locomotive {
     @Override
 	public void handleKeyPress(Player source, KeyTypes key, boolean disableIndependentThrottle) {
 	    super.handleKeyPress(source, key, disableIndependentThrottle);
+	    if (key == KeyTypes.HORN || key == KeyTypes.HORN_LOW) {
+	        releaseHorns(null);
+	    }
         if (getDefinition().isLinkedDynBrakeThrottle()) {
             switch (key) {
                 case THROTTLE_UP:
@@ -208,6 +212,30 @@ public class LocomotiveDiesel extends Locomotive {
 		    break;
 		}
 	}
+	
+	private boolean isMoveableHorn(Control<?> c) {
+	    return c.part.type.equals(ModelComponentType.HORN_CONTROL_X) && (c.rotation || c.translation) && !c.toggle && !c.press;
+	}
+	
+	private boolean isHornActive(Control<?> c) {
+	    if (c.part.type != ModelComponentType.HORN_CONTROL_X
+	            && c.part.type != ModelComponentType.HORN_LOW_CONTROL_X) {
+	        return false;
+	    }
+	    float pos = getControlPosition(c);
+	    return isMoveableHorn(c) ? pos < 0.4f || pos > 0.6f : pos > 0;
+	}
+
+	public void releaseHorns(Control<?> used) {
+	    for (ModelComponentType type : new ModelComponentType[] {
+	            ModelComponentType.HORN_CONTROL_X, ModelComponentType.HORN_LOW_CONTROL_X}) {
+	        for (Control<?> c : getDefinition().getModel().getControls(type)) {
+	            if (used == null || !c.controlGroup.equals(used.controlGroup)) {
+	                setControlPosition(c, isMoveableHorn(c) ? 0.5f : 0);
+	            }
+	        }
+	    }
+	}
 
 	@Override
 	public boolean providesElectricalPower() {
@@ -269,20 +297,35 @@ public class LocomotiveDiesel extends Locomotive {
 		if (turnOnOffDelay > 0) {
 			turnOnOffDelay -= 1;
 		}
+		
+		LocomotiveDieselDefinition def = getDefinition();
 
 		float absThrottle = Math.abs(this.getThrottle());
 		if (this.relativeRPM > absThrottle) {
 			this.relativeRPM -= Math.min(0.01f, this.relativeRPM - absThrottle);
 		} else if (this.relativeRPM < absThrottle) {
-			this.relativeRPM += Math.min(0.01f, absThrottle - this.relativeRPM);
+			this.relativeRPM += Math.min(0.005f * def.getRPMDelta(), absThrottle - this.relativeRPM);
 		}
 		if (getWorld().isClient) {
 			return;
 		}
-
-		OptionalDouble control = getDefinition().getModel().getControls(ModelComponentType.HORN_CONTROL_X).stream().mapToDouble(this::getControlPosition).max();
-		if (control.isPresent() && control.getAsDouble() > 0) {
-			this.setHorn(10, hornPlayer);
+		
+		boolean high = false;
+		boolean low = false;
+		for (Control<?> c : def.getModel().getControls(ModelComponentType.HORN_CONTROL_X)) {
+		    float pos = getControlPosition(c);
+		    if (isMoveableHorn(c)) {
+		        high |= pos > 0.6f;
+		        low  |= pos < 0.4f;
+		    } else {
+		        high |= pos > 0;
+		    }
+		}
+		for (Control<?> c : def.getModel().getControls(ModelComponentType.HORN_LOW_CONTROL_X)) {
+		    low |= getControlPosition(c) > 0;
+		}
+		if (high || low) {
+		    setHorn(10, hornPlayer, !high);
 		}
 
 		float engineTemperature = getEngineTemperature();
@@ -302,21 +345,21 @@ public class LocomotiveDiesel extends Locomotive {
 
 		if (this.getLiquidAmount() > 0 && isRunning()) {
 			float consumption = Math.abs(getThrottle()) + 0.05f;
-			float burnTime = getDefinition().getOverriddenFuels().getOrDefault(this.getLiquid(), 0);
+			float burnTime = def.getOverriddenFuels().getOrDefault(this.getLiquid(), 0);
 			if (burnTime == 0) {
 				burnTime = BurnUtil.getBurnTime(this.getLiquid());
 			}
 			if (burnTime == 0) {
 				burnTime = 200;
 			}
-			burnTime *= getDefinition().getFuelEfficiency() / 100f;
+			burnTime *= def.getFuelEfficiency() / 100f;
 			burnTime *= (Config.ConfigBalance.locoDieselFuelEfficiency / 100f);
 			burnTime *= 10; // This is a workaround for the 10x tank size bug that existed for a long time
 							// and was tuned to
 
 			while (internalBurn < 0 && this.getLiquidAmount() > 0) {
 				internalBurn += burnTime;
-				theTank.drain(new FluidStack(theTank.getContents().getFluid(), 1), false);
+				theTank.drain(new FluidStack(theTank.getContents().getFluid(), 1), TransferContext.EXECUTE);
 			}
 
 			consumption *= 100;
@@ -368,12 +411,12 @@ public class LocomotiveDiesel extends Locomotive {
 	    super.onDrag(component, newValue);
 	    switch (component.part.type) {
 	        case TRAIN_BRAKE_X:
-                if (getDefinition().isLinearBrakeControl() && getDefinition().isLinkedBrakeDynBrake()) {
+                if (getDefinition().isLinearTrainBrakeControl() && getDefinition().isLinkedBrakeDynBrake()) {
                     setDynamicBrake(getControlPosition(component));
                 }
                 break;
 	        case DYNAMIC_BRAKE_X:
-	            if (getDefinition().isLinearBrakeControl()) {
+	            if (getDefinition().isLinearTrainBrakeControl()) {
 	                setDynamicBrake(getControlPosition(component));
 	            }
 	            break;
@@ -381,6 +424,9 @@ public class LocomotiveDiesel extends Locomotive {
                 setDynamicBrake(1 - getControlPosition(component)*2);
                 setThrottle(getControlPosition(component)*2 - 1);
                 break;
+	    }
+	    if (isHornActive(component)) {
+	        releaseHorns(component);
 	    }
 	}
 
@@ -394,10 +440,19 @@ public class LocomotiveDiesel extends Locomotive {
 			// Make sure reverser is sync'd
 		    getDefinition().getModel().getControls(ModelComponentType.REVERSER_X).stream().forEach(c -> setControlPosition(c, getReverser() / -2 + 0.5f));
 		}
+		if (isMoveableHorn(component) && !getDefinition().getHornSus()) {
+		    setControlPosition(component, 0.5f);
+		}
+		if (isHornActive(component)) {
+		    releaseHorns(component);
+		}
 	}
 	
 	@Override
 	protected float defaultControlPosition(Control<?> control) {
+	    if (isMoveableHorn(control)) {
+	        return 0.5f;
+	    }
 	    switch (control.part.type) {
             case THROTTLE_DYN_BRAKE_X:
                 return 0.5f;
@@ -437,7 +492,7 @@ public class LocomotiveDiesel extends Locomotive {
     }
 
     public int getDynamicBrakeNewton() {
-        return getDefinition().getDynamicBrakeNewton();
+        return (int) (getDefinition().getDynamicBrakeNewton() * gauge.scaleCubic());
     }
 
     public void setDynamicBrake(final float newDynamicBrakePos) {
@@ -450,7 +505,7 @@ public class LocomotiveDiesel extends Locomotive {
     private void setRealDynamicBrake(float dynamicBrakePos) {
         float newDynamicBrakePos = MathUtil.clamp(dynamicBrakePos, 0, 1);
         if (this.getDynamicBrake() != newDynamicBrakePos) {
-            if (getDefinition().isLinearBrakeControl()) {
+            if (getDefinition().isLinearTrainBrakeControl()) {
                 getDefinition().getModel().getControls(ModelComponentType.DYNAMIC_BRAKE_X).stream().forEach(c -> setControlPosition(c, newDynamicBrakePos));
             }
             dynamicBrakePosition = newDynamicBrakePos;

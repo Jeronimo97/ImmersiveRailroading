@@ -76,6 +76,10 @@ public abstract class Locomotive extends FreightTank{
 	@TagSync
 	@TagField(value = "HORN_PULL")
 	public float hornPull;
+	
+	@TagSync
+	@TagField("HORN_LOW")
+	protected boolean hornLow = false;
 
 	@TagSync
 	@TagField("BELL")
@@ -191,8 +195,9 @@ public abstract class Locomotive extends FreightTank{
 
 		switch(key) {
 			case HORN:
-				setHorn(10, source.getUUID());
-				break;
+			case HORN_LOW:
+			    setHorn(10, source.getUUID(), key == KeyTypes.HORN_LOW);
+			    break;
 			case BELL:
 				if (this.getDefinition().toggleBell) {
 					if (bellKeyTimeout == 0) {
@@ -333,7 +338,7 @@ public abstract class Locomotive extends FreightTank{
 				setThrottle(getControlPosition(component));
 				break;
 			case TRAIN_BRAKE_X:
-				if (getDefinition().isLinearBrakeControl()) {
+				if (getDefinition().isLinearTrainBrakeControl()) {
 				    float controlPos = getControlPosition(component);
                     if (controlPos < 1.0f) {
                         emergencyBrake = false;
@@ -380,7 +385,7 @@ public abstract class Locomotive extends FreightTank{
 	@Override
 	public void onDragRelease(Control<?> control) {
 	    super.onDragRelease(control);
-		if (control.part.type.equals(ModelComponentType.TRAIN_BRAKE_X) && !getDefinition().isLinearBrakeControl()) {
+		if (control.part.type.equals(ModelComponentType.TRAIN_BRAKE_X) && !getDefinition().isLinearTrainBrakeControl()) {
 		    setControlPosition(control, 0.5f);
 		} else if (control.part.type.equals(ModelComponentType.COMPRESSOR_CONTROL_X)) {
             compressorActive = getControlPosition(control) > 0.5f;
@@ -396,7 +401,7 @@ public abstract class Locomotive extends FreightTank{
 			case REVERSER_X:
 				return 0.5f;
 			case TRAIN_BRAKE_X:
-				return getDefinition().isLinearBrakeControl() ? 0 : 0.5f;
+				return getDefinition().isLinearTrainBrakeControl() ? 0 : 0.5f;
 			case COMPRESSOR_CONTROL_X:
 			    return 1;
 			default:
@@ -487,7 +492,7 @@ public abstract class Locomotive extends FreightTank{
 			sync.setInterval(5);
 			for (Control<?> control : getDefinition().getModel().getControls(ModelComponentType.TRAIN_BRAKE_X)) {
 				// Logic duplicated in Readouts#setValue
-				if (!getDefinition().isLinearBrakeControl()) {
+				if (!getDefinition().isLinearTrainBrakeControl()) {
 					setTrainBrake(MathUtil.clamp(getTrainBrakePos() + (getControlPosition(control) - 0.5f) / 8, 0, 1));
 				}
 			}
@@ -752,8 +757,12 @@ public abstract class Locomotive extends FreightTank{
 			this.reverser = newReverser;
 		}
 	}
-
+	
 	public void setHorn(int val, UUID uuid) {
+	    setHorn(val, uuid, false);
+	}
+
+	public void setHorn(int val, UUID uuid, boolean isLow) {
 		if (uuid == null) {
 			// Legacy API
 			hornPull = 1;
@@ -764,16 +773,27 @@ public abstract class Locomotive extends FreightTank{
 		}
 		if (hornPlayer == null || hornPlayer.equals(uuid)) {
 			hornTime = val;
+			hornLow = isLow;
 		}
 	}
 
 	public void setHorn(int time, float value) {
 		hornTime = time;
 		hornPull = value;
+		hornLow = false;
 	}
+	
+	public void setHorn(int time, float value, boolean isLow) {
+	    setHorn(time, value);
+        hornLow = isLow;
+    }
 
 	public int getHornTime() {
 		return hornTime;
+	}
+	
+	public boolean isHornLow() {
+	    return hornLow;
 	}
 
 	public Entity getHornPlayer() {
@@ -807,7 +827,7 @@ public abstract class Locomotive extends FreightTank{
 	private void setRealTrainBrake(float trainBrake) {
 		float newTrainBrake = MathUtil.clamp(trainBrake, 0, 1);
 		if (this.getTrainBrakePos() != newTrainBrake) {
-			if (getDefinition().isLinearBrakeControl()) {
+			if (getDefinition().isLinearTrainBrakeControl()) {
 			    getDefinition().getModel().getControls(ModelComponentType.TRAIN_BRAKE_X).stream().forEach(c -> setControlPosition(c, newTrainBrake));
 			}
 			this.trainBrakePosition = newTrainBrake;

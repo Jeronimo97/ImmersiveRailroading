@@ -2,6 +2,7 @@ package cam72cam.immersiverailroading.entity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +23,7 @@ import cam72cam.mod.entity.custom.IWorldData;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.Fuzzy;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.text.PlayerMessage;
@@ -102,6 +104,36 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 		new BuildableStockSyncPacket(this).sendToObserving(this);
 	}
 	
+	public void removeComponent(ItemComponentType item) {
+	    if (this.builtItems.remove(item)) {
+	        getMissingItemComponents().add(item);
+	        this.isBuilt = false;
+	        onDissassemble();
+	        if (this instanceof EntityMoveableRollingStock) {
+	            ((EntityMoveableRollingStock)this).clearHeightMap();
+	        }
+	        new BuildableStockSyncPacket(this).sendToObserving(this);
+	    }
+	}
+	
+	public void removeComponents(List<ItemComponentType> items) {
+	    HashSet<ItemComponentType> itemSet = new HashSet<>(items);
+	    if (this.builtItems.removeAll(itemSet)) {
+	        getMissingItemComponents().addAll(itemSet);
+	        this.isBuilt = false;
+	        onDissassemble();
+	        if (this instanceof EntityMoveableRollingStock) {
+	            ((EntityMoveableRollingStock)this).clearHeightMap();
+	        }
+	        new BuildableStockSyncPacket(this).sendToObserving(this);
+	    }
+	}
+	
+	public void removeComponents(ItemComponentType... items) {
+	    List<ItemComponentType> itemList = new ArrayList<>(List.of(items));
+	    removeComponents(itemList);
+	}
+	
 	public void addNextComponent(Player player) {
 		if (this.isBuilt()) {
 			player.sendMessage(ChatText.STOCK_BUILT.getMessage(this.getDefinition().name()));
@@ -129,7 +161,7 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 					if ((player.isCreative() || data.gauge == this.gauge) && !data.requiresHammering()) {
 						if (toAdd.contains(data.componentType)) {
 							addComponent(data.componentType);
-							player.getInventory().extract(i, 1, false);
+							player.getInventory().extract(i, 1, TransferContext.EXECUTE);
 							return;
 						}
 					}
@@ -177,7 +209,7 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 				for (int i = 0; i < player.getInventory().getSlotCount(); i ++) {
 					ItemStack found = player.getInventory().get(i);
 					if (found.is(Fuzzy.WOOD_PLANK)) {
-						ItemStack itemUsed = player.getInventory().extract(i, woodUsed, false);
+						ItemStack itemUsed = player.getInventory().extract(i, woodUsed, TransferContext.EXECUTE);
 						
 						woodUsed -= itemUsed.getCount();
 						
@@ -224,7 +256,7 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 					ItemPlate.Data data = new ItemPlate.Data(found);
 					if (data.gauge == this.gauge) {
 						if (data.type == type.getPlateType()) {
-							ItemStack itemUsed = player.getInventory().extract(i, platesUsed, false);
+							ItemStack itemUsed = player.getInventory().extract(i, platesUsed, TransferContext.EXECUTE);
 							
 							platesUsed -= itemUsed.getCount();
 							

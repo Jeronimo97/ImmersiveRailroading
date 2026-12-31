@@ -21,9 +21,9 @@ import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.EntityRegistry;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
 import cam72cam.mod.math.Vec3d;
-import cam72cam.mod.model.common.mesh.Face;
-import cam72cam.mod.model.common.mesh.Model;
-import cam72cam.mod.model.common.util.FaceAccessor;
+import cam72cam.mod.model.mesh.Face;
+import cam72cam.mod.model.mesh.Model;
+import cam72cam.mod.model.util.FaceAccessor;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.serialization.*;
 import cam72cam.mod.serialization.ResourceCache.GenericByteBuffer;
@@ -67,6 +67,7 @@ public abstract class EntityRollingStockDefinition {
     public Identifier collision_sound;
     public double flange_min_yaw;
     double internal_inv_scale;
+    double cubic_inv_scale;
     public String name;
     public String modelerName;
     public String packName;
@@ -121,6 +122,7 @@ public abstract class EntityRollingStockDefinition {
     private int speedBrakeSqueal;
     private float curveResistanceCoefficient;
     public float dragCoefficient;
+    private float brake_cylinder_rate;
     
     public SoundDefinition brakeHighSpeedSound;
     public SoundDefinition brakeLowSpeedSound;
@@ -491,7 +493,9 @@ public abstract class EntityRollingStockDefinition {
         }
         if (this.recommended_gauge != Gauge.from(Gauge.STANDARD)) {
             internal_inv_scale = Gauge.STANDARD / recommended_gauge.value();
+            
         }
+        cubic_inv_scale = internal_inv_scale * internal_inv_scale * internal_inv_scale;
 
         textureNames = new LinkedHashMap<>();
         //textureNames.put("", "Default");
@@ -569,7 +573,7 @@ public abstract class EntityRollingStockDefinition {
         couplerSlackRear = couplers.getValue("rear_slack").asFloat() * (float) internal_model_scale;
 
         DataBlock properties = data.getBlock("properties");
-        weight = properties.getValue("weight_kg").asInteger() * internal_inv_scale;
+        weight = properties.getValue("weight_kg").asInteger() * cubic_inv_scale;
         valveGear = ValveGearConfig.get(properties, "valve_gear");
         hasIndependentBrake = properties.getValue("independent_brake").asBoolean();
         hasHandBrake = properties.getValue("hand_brake").asBoolean(true);
@@ -582,6 +586,7 @@ public abstract class EntityRollingStockDefinition {
         speedBrakeSqueal = properties.getValue("speed_brake_squeal").asInteger(45);
         curveResistanceCoefficient = properties.getValue("curve_friction_coefficient").asFloat(1.0f);
         dragCoefficient = properties.getValue("drag_friction_coefficient").asFloat(0.02f);
+        brake_cylinder_rate = properties.getValue("brake_cylinder_rate").asFloat(1f);
         
         script = data.getValue("script").asIdentifier();
 
@@ -810,7 +815,7 @@ public abstract class EntityRollingStockDefinition {
                                         .filter(d -> d.type == Door.Types.CONNECTING || d.type == Door.Types.INTERNAL)
                                         .filter(d -> !d.isOpen(stock)).collect(Collectors.toUnmodifiableList());
 
-        boolean intersects = false;
+        Optional<Vec3d> intersects = Optional.empty();
         Door<?> intersectingDoor = null;
 
         for (Door<?> door : doors) {
@@ -819,13 +824,13 @@ public abstract class EntityRollingStockDefinition {
                     door.part.max.scale(gauge.scale())
             );
             intersects = box.intersectsSegment(start.add(0, 1, 0), end.add(0, 1, 0));
-            if (intersects) {
+            if (intersects.isPresent()) {
                 intersectingDoor = door;
                 break;
             }
         }
 
-        if (intersects) {
+        if (intersects.isPresent()) {
             Vec3d p1 = intersectingDoor.part.min.scale(gauge.scale());
             Vec3d p2 = intersectingDoor.part.max.scale(gauge.scale());
 
@@ -1373,5 +1378,9 @@ public abstract class EntityRollingStockDefinition {
     
     public float getDragCoefficient() {
         return dragCoefficient;
+    }
+    
+    public float getBrakeCylRate() {
+        return brake_cylinder_rate;
     }
 }

@@ -1,6 +1,6 @@
 package cam72cam.immersiverailroading.font;
 
-import cam72cam.mod.model.obj.Vec2f;
+import cam72cam.mod.math.Vec2f;
 import cam72cam.mod.resource.Identifier;
 import org.apache.commons.lang3.tuple.Pair;
 

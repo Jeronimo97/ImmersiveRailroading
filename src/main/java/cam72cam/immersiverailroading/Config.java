@@ -84,6 +84,9 @@ public class Config {
 		
 		@Comment("Trains getContents destroyed by Mob explosions")
 		public static boolean trainMobExplosionDamage = true;
+		
+		@Comment("Advanced stock damage system, not just simple explode and remove stock")
+        public static boolean advancedStockDamage = false;
 	}
 
 	@Name("Immersion Level")
@@ -271,6 +274,9 @@ public class Config {
         @Comment("Curve resistance multiplier. Default: 1.0")
         @Range(min = 0, max = 10)
         public static float curveResistanceMultiplier = 1.0f;
+        
+        @Comment("Enable or disable weather effects on driving physics.")
+        public static boolean weatherEffect = true;
 	}
 
 	@Name("performance")
@@ -349,6 +355,12 @@ public class Config {
 		
 		@Comment("If your map depends on strong charging of detectors then enable this, otherwise set it as false to avoid some synchronization issues")
 		public static boolean detectorOutputStrongCharging = false;
+		
+		@Comment("Temporary: fastBrake speed")
+        public static float fastBrake = 1.37f;
+		
+		@Comment("Temporary: normalBrake speed")
+        public static float normalBrake = 0.192f;
 		
 		}
 	

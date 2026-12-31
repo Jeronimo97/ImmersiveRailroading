@@ -20,6 +20,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
     public SoundDefinition idle;
     public SoundDefinition running;
     public SoundDefinition horn;
+    private SoundDefinition hornLow;
     private double fuelCapacity_l;
     private int fuelEfficiency;
     private Map<Fluid, Integer> overriddenFuels;
@@ -29,6 +30,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
     private int dynamicBrake;
     private boolean isLinkedDynBrakeThrottle;
     private boolean isLinkedBrakeDynBrake;
+    private float rpmDelta;
 
     public LocomotiveDieselDefinition(String defID, DataBlock data) throws Exception {
         super(LocomotiveDiesel.class, defID, data);
@@ -71,6 +73,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
                 overriddenFuels = Collections.emptyMap();
             }
             hasDynamicTractionControl = properties.getValue("dynamic_traction_control").asBoolean();
+            rpmDelta = properties.getValue("rpm_delta").asFloat(1f);
         } else {
             fuelCapacity_l = 0;
             overriddenFuels = Collections.emptyMap();
@@ -88,6 +91,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
         running = SoundDefinition.getOrDefault(sounds, "running");
         enginePitchRange = sounds.getValue("engine_pitch_range").asFloat();
         horn = SoundDefinition.getOrDefault(sounds, "horn");
+        hornLow = SoundDefinition.getOrDefault(sounds, "horn_low");
     }
 
     @Override
@@ -131,7 +135,7 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
     }
     
     public int getDynamicBrakeNewton() {
-        return dynamicBrake;
+        return (int) (dynamicBrake * cubic_inv_scale);
     }
     
     public boolean isLinkedDynBrakeThrottle() {
@@ -144,5 +148,13 @@ public class LocomotiveDieselDefinition extends LocomotiveDefinition {
     
     public Map<Fluid, Integer> getOverriddenFuels() {
         return overriddenFuels;
+    }
+    
+    public SoundDefinition getHornLow() {
+        return hornLow;
+    }
+    
+    public float getRPMDelta() {
+        return rpmDelta;
     }
 }
